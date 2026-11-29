@@ -1,32 +1,7 @@
 {
   "rewrites": [
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "query",
-          "key": "t",
-          "value": "(?<tid>\\d+)"
-        },
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([Bb]ot|[Cc]rawl|[Ss]pider|[Ss]lurp|InspectionTool).*"
-        }
-      ],
-      "destination": "/api/t/:tid"
-    },
-    {
-      "source": "/t/:id",
-      "destination": "/api/t/:id"
-    },
-    {
-      "source": "/c/:name",
-      "destination": "/api/c/:name"
-    },
-    {
-      "source": "/sitemap.xml",
-      "destination": "/api/sitemap.xml"
-    }
+    { "source": "/t/:id", "destination": "/api/t/:id" },
+    { "source": "/c/:name", "destination": "/api/c/:name" },
+    { "source": "/sitemap.xml", "destination": "/api/sitemap.xml" }
   ]
 }
