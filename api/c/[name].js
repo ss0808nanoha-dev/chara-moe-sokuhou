@@ -157,11 +157,12 @@ module.exports = async function handler(req, res) {
     const pageTitle = `${displayName}の登場回・活躍回まとめ${work ? `【${work}】` : ""}｜${shortName || ""}語りスレ - キャラ萌え速報`;
     const workOf = work ? `${work}の` : "";
     const altNames = nicks.slice(1).filter((n) => n !== name);
-    const altSuffix = altNames.length ? `(${altNames.join("・")})` : "";
-    const leadText = `${workOf}${displayName}${altSuffix}の登場回・活躍回の一覧です。アニメ・漫画で登場・活躍した回を、ファンの投票でランキングしています。`;
+    // 表記ゆれ・別の呼び名は、カッコの中にフルネームと並べる(例: イガグリ(五十嵐栗夢／五十嵐))
+    const fullDisplay = shortName ? `${shortName}(${[name, ...altNames].join("／")})` : name;
+    const leadText = `${workOf}${fullDisplay}の登場回・活躍回の一覧です。アニメ・漫画で登場・活躍した回を、ファンの投票でランキングしています。`;
     const description = rankedAppearances.length
-      ? `${workOf}${displayName}${altSuffix}の登場回・活躍回まとめ。ファン投票ランキング：${rankedAppearances.slice(0, 3).map((a) => a.label).join("、")}など。匿名掲示板「キャラ萌え速報」の語りスレも。`
-      : `${workOf}${displayName}${altSuffix}の関連スレッド・感想掲示板。${threadList.slice(0, 3).map((t) => t.title).join("、")}など。`;
+      ? `${workOf}${fullDisplay}の登場回・活躍回まとめ。ファン投票ランキング：${rankedAppearances.slice(0, 3).map((a) => a.label).join("、")}など。匿名掲示板「キャラ萌え速報」の語りスレも。`
+      : `${workOf}${fullDisplay}の関連スレッド・感想掲示板。${threadList.slice(0, 3).map((t) => t.title).join("、")}など。`;
 
     const mediaTag = (a) => {
       if (a.media_type === "anime") return "📺アニメ";
