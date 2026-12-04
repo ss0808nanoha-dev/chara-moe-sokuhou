@@ -44,6 +44,11 @@ input:focus{outline:none;border-color:#e05a00;box-shadow:0 0 0 2px rgba(224,90,0
 .recent-item .note{color:#888;font-size:12px;display:block}
 .recent-item .media{font-size:10px;background:#fff0e0;color:#c04a00;border-radius:999px;padding:1px 7px;margin-right:4px}
 .undo-btn{font-size:11px;color:#c00;cursor:pointer;float:right}
+.level-guide{font-size:11px;color:#888;background:#fffaf0;border:1px dashed #f0d4a0;border-radius:4px;padding:6px 8px;margin-bottom:10px;line-height:1.6}
+.level-row{display:flex;gap:6px;margin-bottom:12px}
+.level-btn{flex:1;font-size:13px;font-weight:700;padding:9px 2px;white-space:nowrap;border:2px solid #e0c0a0;border-radius:6px;background:#fff;color:#888;cursor:pointer}
+.level-btn.on{background:#e0a000;color:#fff;border-color:#e0a000}
+.recent-item .level{color:#e0a000;font-size:12px;margin-right:4px}
 </style>
 </head>
 <body>
@@ -64,6 +69,7 @@ input:focus{outline:none;border-color:#e05a00;box-shadow:0 0 0 2px rgba(224,90,0
   <input type="text" id="label-inp" placeholder="例：3期5話" maxlength="60">
 
   <div class="section-title">この回に登場したキャラ</div>
+  <div class="level-guide">活躍：★1 セリフが細々とある程度／★2 セリフもコマもある／★3 過去編・ゴール・ゴールの解説・覚醒など／なし セリフがなく写っているだけ</div>
   <div id="chara-blocks"></div>
   <datalist id="chara-list"></datalist>
   <button type="button" class="add-chara-btn" onclick="addCharaBlock(true)">＋ キャラクターを追加する</button>
@@ -108,6 +114,18 @@ function renumberBlocks(){
     blocks[i].querySelector(".chara-del").style.display=blocks.length>1?"":"none";
   }
 }
+/* キャラごとの活躍レベル(0=なし、1〜3=★)。選択中のボタンを .on にして、ブロックに覚えておく */
+function setBlockLevel(btn,level){
+  var block=btn.closest?btn.closest(".chara-block"):btn;
+  var l=(level!==undefined)?level:Number(btn.dataset.level)||0;
+  block.dataset.level=String(l);
+  var btns=block.querySelectorAll(".level-btn");
+  for(var i=0;i<btns.length;i++) btns[i].classList.toggle("on",Number(btns[i].dataset.level)===l);
+}
+function getBlockLevel(block){
+  var l=Number(block.dataset.level)||0;
+  return (l>=1&&l<=3)?l:null;
+}
 function addCharaBlock(focus){
   var wrap=document.getElementById("chara-blocks");
   var div=document.createElement("div");
@@ -118,7 +136,13 @@ function addCharaBlock(focus){
     '<label>キャラクター名</label>'+
     '<input type="text" class="chara-name-inp" list="chara-list" placeholder="例：アレクシス・ネス" autocomplete="off">'+
     '<div class="hint">候補になくても、新しいキャラ名をそのまま入力すればOK</div>'+
-    '<label>ひとことコメント（任意）</label>'+
+    '<label>活躍</label>'+
+    '<div class="level-row">'+
+      [0,1,2,3].map(function(l){
+        return '<button type="button" class="level-btn'+(l===0?' on':'')+'" data-level="'+l+'" onclick="setBlockLevel(this)">'+(l?'★'+l:'なし')+'</button>';
+      }).join("")+
+    '</div>'+
+    '<label>メモ（任意・主に★3のとき）</label>'+
     '<input type="text" class="chara-note-inp" placeholder="例：初登場シーン" maxlength="200">';
   wrap.appendChild(div);
   div.querySelector(".chara-name-inp").addEventListener("change",function(){ checkDuplicate(div); });
@@ -195,6 +219,7 @@ function renderRecent(){
       return '<div class="recent-item">'+
         '<span class="undo-btn" onclick="undoEntry('+i+',this)">取り消す</span>'+
         '<span class="chara">'+esc(e.charaTag)+'</span> '+mediaBadge+
+        (e.level?'<span class="level">'+"★".repeat(e.level)+'</span>':'')+
         '<div class="label">'+esc(e.label)+'</div>'+
         (e.note?'<span class="note">'+esc(e.note)+'</span>':'')+
         '</div>';
@@ -255,6 +280,7 @@ async function backToLastBatch(btnEl){
       var last=blocks[blocks.length-1];
       last.querySelector(".chara-name-inp").value=r.charaTag;
       last.querySelector(".chara-note-inp").value=r.note||"";
+      setBlockLevel(last,r.level||0);
     });
     lastBatch=null;
     renderBackBtn();
@@ -288,7 +314,7 @@ async function submitEntry(){
       jumpToBlock(blocks[i]);
       return;
     }
-    rows.push({charaTag:name,note:note});
+    rows.push({charaTag:name,note:note,level:getBlockLevel(blocks[i])});
   }
 
   msg.className="";msg.textContent="";
@@ -301,26 +327,38 @@ async function submitEntry(){
 
   btn.disabled=true; btn.textContent="投稿中…";
   try{
+    /* ★が1つでも付いていれば level 列も送る(全員分そろえる。星なしは null) */
+    var anyLevel=rows.some(function(r){return !!r.level;});
     var payload=rows.map(function(r){
-      return {chara_tag:r.charaTag,label:label,note:r.note||null,uid:myIp,media_type:currentMedia,volume:volume||null};
+      var o={chara_tag:r.charaTag,label:label,note:r.note||null,uid:myIp,media_type:currentMedia,volume:volume||null};
+      if(anyLevel) o.level=r.level||null;
+      return o;
     });
-    var res=await sb.from("chara_appearances").insert(payload).select("id,chara_tag,note");
+    var res=await sb.from("chara_appearances").insert(payload).select(anyLevel?"id,chara_tag,note,level":"id,chara_tag,note");
+    var levelLost=false;
+    if(res.error&&anyLevel&&(res.error.code==="PGRST204"||res.error.code==="42703")&&/level/.test(res.error.message||"")){
+      /* level列がまだ無い(SQL未実行)ときは、★だけ外して登録する */
+      payload.forEach(function(o){delete o.level;});
+      res=await sb.from("chara_appearances").insert(payload).select("id,chara_tag,note");
+      levelLost=true;
+    }
     if(res.error) throw res.error;
 
     var inserted=res.data||[];
     for(var j=inserted.length-1;j>=0;j--){
-      recentEntries.unshift({id:inserted[j].id,charaTag:inserted[j].chara_tag,label:label,note:inserted[j].note,mediaType:currentMedia,volume:volume});
+      recentEntries.unshift({id:inserted[j].id,charaTag:inserted[j].chara_tag,label:label,note:inserted[j].note,mediaType:currentMedia,volume:volume,level:inserted[j].level||null});
     }
     renderRecent();
 
     /* 途中で間違えて投稿したとき用に、直前の投稿内容を覚えておく(「戻る」で入力画面に復元できる) */
     lastBatch={ids:inserted.map(function(r){return r.id;}),label:label,media:currentMedia,volume:volume,
-      rows:inserted.map(function(r){return {id:r.id,charaTag:r.chara_tag,note:r.note};})};
+      rows:inserted.map(function(r){return {id:r.id,charaTag:r.chara_tag,note:r.note,level:r.level||null};})};
 
     /* 媒体・巻数は残し、登場回とキャラ欄だけリセット→次の回をすぐ入力できる */
     labelInp.value="";
     resetCharaBlocks();
-    msg.className="ok"; msg.textContent="✅ "+inserted.length+"人分を投稿しました！続けて次の回を入力できます。";
+    msg.className="ok"; msg.textContent="✅ "+inserted.length+"人分を投稿しました！続けて次の回を入力できます。"+
+      (levelLost?"（※★はデータベースの準備がまだのため保存されていません）":"");
     renderBackBtn();
     labelInp.focus();
     loadCharaList();

@@ -112,9 +112,15 @@ module.exports = async function handler(req, res) {
 
     // ここから先はクローラー向け：登場回・活躍回ランキングとスレ一覧を直接返す
     // media_type/volume列は後から追加したので、未作成の環境でもページ自体は出せるようフォールバックする
+    // level(活躍レベル)列も後から追加したので、未作成なら level 無しで取り直す
     let appearances = await sbGet(
-      `chara_appearances?chara_tag=eq.${encodeURIComponent(name)}&select=id,label,note,media_type,volume&order=id.asc&limit=200`
+      `chara_appearances?chara_tag=eq.${encodeURIComponent(name)}&select=id,label,note,media_type,volume,level&order=id.asc&limit=200`
     );
+    if (!Array.isArray(appearances)) {
+      appearances = await sbGet(
+        `chara_appearances?chara_tag=eq.${encodeURIComponent(name)}&select=id,label,note,media_type,volume&order=id.asc&limit=200`
+      );
+    }
     if (!Array.isArray(appearances)) {
       appearances = await sbGet(
         `chara_appearances?chara_tag=eq.${encodeURIComponent(name)}&select=id,label,note&order=id.asc&limit=200`
@@ -170,12 +176,15 @@ module.exports = async function handler(req, res) {
       if (a.media_type === "other") return `📌その他${a.volume ? ` ${a.volume}` : ""}`;
       return "";
     };
+    // 活躍レベル(★1〜★3)。null は星なし。メモ(note)は検索に効くので、クローラー向けには今まで通り本文を出す
+    const LEVEL_TITLES = { 1: "★1：セリフが細々とある程度", 2: "★2：セリフもコマもある", 3: "★3：過去編・ゴール・ゴールの解説・覚醒など" };
+    const levelTag = (a) => (a.level >= 1 && a.level <= 3 ? "★".repeat(a.level) : "");
     const appearancesHtml = rankedAppearances.length
       ? `<h2>${esc(shortName || name)}の登場回・活躍回ランキング</h2>
 <ol class="appear-list">${rankedAppearances
           .map(
             (a) => `
-  <li>${mediaTag(a) ? `<span class="media">${esc(mediaTag(a))}</span> ` : ""}<span class="label">${esc(a.label)}</span>${a.note ? `<span class="note"> - ${esc(a.note)}</span>` : ""}<span class="votes">(${a.votes}票)</span></li>`
+  <li>${mediaTag(a) ? `<span class="media">${esc(mediaTag(a))}</span> ` : ""}${levelTag(a) ? `<span class="level" title="${esc(LEVEL_TITLES[a.level])}">${levelTag(a)}</span> ` : ""}<span class="label">${esc(a.label)}</span>${a.note ? `<span class="note"> - ${esc(a.note)}</span>` : ""}<span class="votes">(${a.votes}票)</span></li>`
           )
           .join("")}
 </ol>`
@@ -211,6 +220,7 @@ h2{font-size:15px;color:#e05a00;margin-top:24px;border-bottom:2px solid #e05a00;
 .appear-list li{margin-bottom:6px;font-size:14px}
 .appear-list .note{color:#888;font-size:13px}
 .appear-list .media{font-size:11px;background:#fff0e0;color:#c04a00;border-radius:999px;padding:1px 7px;margin-right:2px}
+.appear-list .level{color:#e0a000;font-size:12px;margin-right:2px}
 .appear-list .votes{color:#c04a00;font-size:12px;margin-left:4px}
 .thread-list{list-style:none;padding:0}
 .thread-list li{border-bottom:1px solid #ecd2c2;padding:8px 0}
