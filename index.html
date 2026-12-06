@@ -318,6 +318,21 @@ body.admin #contact-form label{color:#ff9966}
 .appear-note-toggle{cursor:pointer}
 .appear-thumb{flex-shrink:0;width:46px;height:66px;border-radius:3px;overflow:hidden;background:#f6ece6;display:block;line-height:0}
 .appear-thumb img{width:100%;height:100%;object-fit:cover;margin:0!important}
+.appear-thread{font-size:11px;color:#e05a00;font-weight:700;text-decoration:none;flex-shrink:0}
+.appear-thread:hover{text-decoration:underline}
+.ep-read-box{margin:8px 0;padding:8px 10px;background:#eef4ff;border:1px solid #c8d8f0;border-radius:4px;display:flex;flex-direction:column;gap:4px}
+.ep-read-box a{font-size:13px;color:#2a5ca8;font-weight:700;text-decoration:none}
+.ep-read-box a:hover{text-decoration:underline}
+.latest-ep{margin-bottom:10px;padding:10px 12px;background:#fff;border:2px solid #e05a00;border-radius:8px}
+.lep-hdr{font-size:12px;font-weight:900;color:#e05a00;display:flex;justify-content:space-between;align-items:center}
+.lep-date{font-size:11px;color:#999;font-weight:400}
+.lep-title{font-size:15px;font-weight:900;color:#111;margin:4px 0 8px}
+.lep-btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lep-btn{font-size:13px;font-weight:700;padding:7px 14px;border:none;border-radius:4px;background:#e05a00;color:#fff;cursor:pointer;text-decoration:none}
+.lep-read{font-size:12px;color:#2a5ca8;text-decoration:none;font-weight:700}
+body.admin .latest-ep{background:#2a2a2a}
+body.admin .lep-title{color:#eee}
+body.admin .ep-read-box{background:#24303f;border-color:#3a4a5f}
 .appear-read{font-size:11px;color:#2a5ca8;text-decoration:none;flex-shrink:0;margin-left:auto}
 .appear-read:hover{text-decoration:underline}
 .appear-form-btns{display:flex;gap:6px}
@@ -996,7 +1011,9 @@ var I18N={
     appear_edit_level_prompt:"活躍レベルを数字で入力してください\n0＝なし（写っているだけ）\n1＝★1 セリフが細々とある程度\n2＝★2 セリフもコマもある\n3＝★3 過去編・ゴール・ゴールの解説・覚醒など",
     appear_edit_level_err:"活躍レベルは 0〜3 の数字で入力してください。",
     appear_level_not_ready:"★(活躍レベル)はデータベースの準備がまだのため保存できませんでした。★以外の内容は保存しました。",
-    appear_level_prefix:"活躍度：", appear_read_official:"📖 マガポケで読む ↗", appear_spoiler_show:"ネタバレを表示（メモ）", appear_note_hidden:"📝 メモあり（ネタバレ・タップで表示）",
+    appear_level_prefix:"活躍度：", appear_episode_thread:"💬 この話のスレ",
+    ep_read:"📖 第{n}話「{t}」をマガポケで読む ↗",
+    latest_ep_hdr:"🆕 最新話が更新されました", latest_ep_go:"💬 感想スレへ →", latest_ep_new:"＋ 感想スレを立てる", latest_ep_read:"📖 マガポケで読む ↗", appear_read_official:"📖 マガポケで読む ↗", appear_spoiler_show:"ネタバレを表示（メモ）", appear_note_hidden:"📝 メモあり（ネタバレ・タップで表示）",
     appear_source_ph:"出典（任意・例：単行本18巻おまけ／雑誌名・号）",
     appear_volume_ph:"単行本 何巻？（任意・例：18）", appear_volume_unit:"巻",
     appear_edit_media_prompt:"媒体を入力してください（漫画→m / アニメ→a / その他→o / 不明なら空欄）：",
@@ -1099,7 +1116,9 @@ var I18N={
     appear_edit_level_prompt:"Enter the role level as a number\n0 = none (only appears)\n1 = ★1 a few lines\n2 = ★2 lines and panels\n3 = ★3 backstory, goal, awakening, etc.",
     appear_edit_level_err:"Please enter a number from 0 to 3.",
     appear_level_not_ready:"The ★ level couldn't be saved yet (database not ready). Everything else was saved.",
-    appear_level_prefix:"Role: ", appear_read_official:"📖 Read on Magazine Pocket ↗", appear_spoiler_show:"Show spoilers (notes)", appear_note_hidden:"📝 Has a note (spoiler, tap to show)",
+    appear_level_prefix:"Role: ", appear_episode_thread:"💬 Thread for this chapter",
+    ep_read:"📖 Read Ch.{n} \"{t}\" on Magazine Pocket ↗",
+    latest_ep_hdr:"🆕 New chapter is out", latest_ep_go:"💬 Go to the thread →", latest_ep_new:"＋ Start a thread", latest_ep_read:"📖 Read on Magazine Pocket ↗", appear_read_official:"📖 Read on Magazine Pocket ↗", appear_spoiler_show:"Show spoilers (notes)", appear_note_hidden:"📝 Has a note (spoiler, tap to show)",
     appear_source_ph:"Source (optional, e.g. Vol.18 bonus / magazine issue)",
     appear_volume_ph:"Volume # (optional, e.g. 18)", appear_volume_unit:" vol.",
     appear_edit_media_prompt:"Enter the media type (manga -> m / anime -> a / other -> o / blank if unknown):",
@@ -1202,7 +1221,9 @@ var I18N={
     appear_edit_level_prompt:"활약 레벨을 숫자로 입력하세요\n0 = 없음\n1 = ★1 대사가 조금\n2 = ★2 대사와 컷이 있음\n3 = ★3 과거편·골·각성 등",
     appear_edit_level_err:"0~3 사이의 숫자로 입력하세요.",
     appear_level_not_ready:"★(활약 레벨)은 아직 저장할 수 없습니다(데이터베이스 준비 전). 나머지 내용은 저장했습니다.",
-    appear_level_prefix:"활약도: ", appear_read_official:"📖 마가포케에서 읽기 ↗", appear_spoiler_show:"스포일러 표시 (메모)", appear_note_hidden:"📝 메모 있음 (스포일러·탭하면 표시)",
+    appear_level_prefix:"활약도: ", appear_episode_thread:"💬 이 화의 스레드",
+    ep_read:"📖 제{n}화 「{t}」 마가포케에서 읽기 ↗",
+    latest_ep_hdr:"🆕 최신화가 업데이트되었습니다", latest_ep_go:"💬 감상 스레드로 →", latest_ep_new:"＋ 감상 스레드 만들기", latest_ep_read:"📖 마가포케에서 읽기 ↗", appear_read_official:"📖 마가포케에서 읽기 ↗", appear_spoiler_show:"스포일러 표시 (메모)", appear_note_hidden:"📝 메모 있음 (스포일러·탭하면 표시)",
     appear_source_ph:"출처 (선택・예: 단행본 18권 부록／잡지명・호)",
     appear_volume_ph:"단행본 몇 권? (선택・예: 18)", appear_volume_unit:"권",
     appear_edit_media_prompt:"매체를 입력해 주세요 (만화→m / 애니→a / 기타→o / 모르면 공란):",
@@ -2520,6 +2541,7 @@ function renderList(){
     sortBtns='<div id="sort-bar">'+sortBtnHtml.join("")+'</div>';
   }
   var top='';
+  if(!st.q){ top+=latestEpisodeBanner(); }
   if(!st.q&&viewThreads().length){ top+=heroBanner(); }
   top+='<div id="search-bar"><input id="sq" type="text" autocomplete="off" placeholder="'+esc(t("search_ph"))+'" onkeydown="A.searchKey(event)" oninput="A.showSuggest(\'sq\',\'sq-suggest\')"><button onclick="A.doSearch()">🔍</button>'+(st.q?'<span class="search-clear" onclick="A.clearSearch()">✕</span>':"")+'<div id="sq-suggest" class="suggest-list"></div></div>';
   top+=sortBtns;
@@ -2652,7 +2674,7 @@ function renderAppearanceBox(charaTag){
     var showAll=appearanceListExpanded||filtered.length<=1;
     var shown=showAll?filtered:filtered.slice(0,1);
     loadEpisodes();
-    var ep=null;
+    var ep=null, epThr=null;
     html+='<div class="appear-list">'+shown.map(function(a,i){
       var voted=!!a.votedByMe;
       var canEdit=adminMode||a.uid===myIp||isVerifiedAppearance(a.id);
@@ -2685,6 +2707,8 @@ function renderAppearanceBox(charaTag){
         '<button class="appear-vote-btn'+(voted?" voted":"")+'" onclick="A.voteAppearance(this.dataset.id,this.dataset.c)" data-id="'+esc(a.id)+'" data-c="'+esc(charaTag)+'">'+(voted?t("appear_voted"):t("appear_vote"))+'</button>'+
         editHtml+
         delTriggerHtml+
+        (((a.mediaType||"manga")==="manga"&&(ep=findEpisodeForLabel(a.label,charaTag))&&(epThr=findEpisodeThread(ep.n,episodePart(ep.t))))?
+          '<a class="appear-thread" href="/t/'+esc(epThr.id)+'" onclick="event.preventDefault();event.stopPropagation();A.openT(this.dataset.tid)" data-tid="'+esc(epThr.id)+'">'+t("appear_episode_thread")+'</a>':"")+
         (((a.mediaType||"manga")==="manga"&&(ep=findEpisodeForLabel(a.label,charaTag)))?
           '<a class="appear-read" href="'+esc(episodeUrl(ep))+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+t("appear_read_official")+'</a>':"")+
         (adminMode?'<span class="appear-del" onclick="A.deleteAppearance(this.dataset.id,this.dataset.c)" data-id="'+esc(a.id)+'" data-c="'+esc(charaTag)+'">'+t("del")+'</span>':"")+
@@ -2821,6 +2845,78 @@ function findEpisodeForLabel(label,charaTag){
   return hits[0];
 }
 function episodeUrl(ep){ return episodeData.base+ep.id; }
+function toHalfDigits(str){ return String(str||"").replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);}); }
+function episodePart(text){ var m=String(text||"").match(/前編|中編|後編/); return m?m[0]:""; }
+
+/* ===== 最新話の感想スレとの紐づけ =====
+   スレのタイトルに「371話」のような話数が入っていれば、その話のスレとみなす。
+   (アニメの話数と混ざらないよう、「アニメ」「期」を含むタイトルは対象外。作品タグが別作品のスレも対象外) */
+function threadEpisodeNum(t2){
+  if(!episodeData||!t2) return null;
+  if(t2.workTag&&t2.workTag!==episodeData.work) return null;
+  var title=toHalfDigits(t2.title);
+  if(/アニメ|期/.test(title)) return null;
+  if(!t2.workTag&&title.indexOf(episodeData.work)<0&&title.indexOf("最新")<0) return null;
+  var m=title.match(/(\d{1,4})\s*話/);
+  return m?Number(m[1]):null;
+}
+/* 話数 n(と前編/後編)のスレを探す。複数あれば新しいスレ。閲覧注意スレは出さない */
+function findEpisodeThread(n,part){
+  var best=null;
+  for(var i=0;i<th.length;i++){
+    var t2=th[i];
+    if(t2.cautionReason||threadEpisodeNum(t2)!==n) continue;
+    if(part&&episodePart(t2.title)&&episodePart(t2.title)!==part) continue;
+    if(!best||t2.id>best.id) best=t2;
+  }
+  return best;
+}
+/* スレの上に出す「📖 第N話「タイトル」をマガポケで読む」 */
+function episodeReadBox(t2){
+  loadEpisodes();
+  var n=threadEpisodeNum(t2);
+  if(!n) return "";
+  var eps=episodeData.episodes.filter(function(ep){return ep.n===n;});
+  var part=episodePart(t2.title);
+  if(part&&eps.length>1) eps=eps.filter(function(ep){return episodePart(ep.t)===part;});
+  if(!eps.length) return "";
+  return '<div class="ep-read-box">'+eps.map(function(ep){
+    return '<a href="'+esc(episodeUrl(ep))+'" target="_blank" rel="noopener">'+esc(t("ep_read").replace("{n}",ep.n).replace("{t}",ep.t))+'</a>';
+  }).join("")+'</div>';
+}
+/* トップの「🆕 最新話が更新されました」(公開から7日間だけ) */
+function latestEpisodeBanner(){
+  loadEpisodes();
+  if(!episodeData||!episodeData.episodes.length) return "";
+  var eps=episodeData.episodes;
+  var ep=eps.reduce(function(a,b){return (b.n>a.n||(b.n===a.n&&b.id>a.id))?b:a;});
+  var pub=new Date(ep.d+"T00:00:00+09:00").getTime();
+  if(!(pub>0)||Date.now()-pub>7*86400000||Date.now()<pub) return "";
+  var part=episodePart(ep.t);
+  var thr=findEpisodeThread(ep.n,part);
+  var btn=thr?
+    '<a class="lep-btn" href="/t/'+esc(thr.id)+'" onclick="event.preventDefault();A.openT(this.dataset.tid)" data-tid="'+esc(thr.id)+'">'+t("latest_ep_go")+'</a>':
+    '<button class="lep-btn" onclick="A.newEpisodeThread(this.dataset.n,this.dataset.p)" data-n="'+ep.n+'" data-p="'+esc(part)+'">'+t("latest_ep_new")+'</button>';
+  var md=ep.d.slice(5).replace("-","/").replace(/^0/,"").replace("/0","/");
+  return '<div class="latest-ep">'+
+    '<div class="lep-hdr">'+t("latest_ep_hdr")+'<span class="lep-date">'+esc(md)+'</span></div>'+
+    '<div class="lep-title">'+esc(episodeData.work)+' 第'+ep.n+'話「'+esc(ep.t)+'」</div>'+
+    '<div class="lep-btns">'+btn+
+    '<a class="lep-read" href="'+esc(episodeUrl(ep))+'" target="_blank" rel="noopener">'+t("latest_ep_read")+'</a></div>'+
+    '</div>';
+}
+/* 「＋ 感想スレを立てる」: スレ立てフォームを開いて、掲載誌・作品・タイトルを入れておく */
+function newEpisodeThread(n,part){
+  var fw=document.getElementById("fwrap");
+  if(fw&&fw.style.display!=="block") toggleForm();
+  fMag="週刊少年マガジン"; fWork=episodeData?episodeData.work:""; fChara="";
+  renderTagUI();
+  var tt=document.getElementById("f-title");
+  if(tt) tt.value="最新"+n+"話"+(part||"")+"感想"; /* いつものスレタイの形(例: 最新370話後編感想) */
+  if(fw) fw.scrollIntoView({behavior:"smooth",block:"start"});
+  var body=document.getElementById("f-body");
+  if(body) setTimeout(function(){ body.focus({preventScroll:true}); },400);
+}
 
 /* ===== 登場回の右側の表紙画像(楽天の商品画像) =====
    漫画で巻数がある回 → その巻(「ブルーロック 18巻」で楽天検索した1件目)
@@ -3332,6 +3428,7 @@ function renderThread(){
     /* 管理者だけ: チェックを入れたレスをまとめて削除 */
     (adminMode?'<br><button id="bulk-del-btn" class="kanso-op-btn" style="border-color:#c00;color:#c00;display:'+(Object.keys(selectedPosts).length>0?"inline-block":"none")+'" onclick="A.bulkDeletePosts()">選択した'+Object.keys(selectedPosts).length+'件を削除</button>':"")+
     '</div>'+
+    episodeReadBox(t2)+
     renderPollBox(t2)+
     '<div id="posts-wrap">'+posts+'</div>'+
     (ADSENSE_SLOT_THREAD?adsenseHtml(ADSENSE_SLOT_THREAD):autoAdSlot(t2,"autoad_mid_"+t2.id))+
@@ -3802,7 +3899,7 @@ return{top:top,cat:cat,openT:openT,loadNew:loadNew,toggleForm:toggleForm,submit:
   toggleDeleteRequestForm:toggleDeleteRequestForm,submitDeleteRequest:submitDeleteRequest,voteDeleteAppearance:voteDeleteAppearance,
   editAppearance:editAppearance,verifyAppearanceEdit:verifyAppearanceEdit,
   toggleAppearanceCollapse:toggleAppearanceCollapse,toggleAppearanceListExpand:toggleAppearanceListExpand,setAppearanceSort:setAppearanceSort,
-  setAppearanceFormMedia:setAppearanceFormMedia,setAppearanceFormLevel:setAppearanceFormLevel,setAppearanceSpoiler:setAppearanceSpoiler,toggleAppearanceNote:toggleAppearanceNote,setAppearanceMediaFilter:setAppearanceMediaFilter,
+  setAppearanceFormMedia:setAppearanceFormMedia,setAppearanceFormLevel:setAppearanceFormLevel,setAppearanceSpoiler:setAppearanceSpoiler,newEpisodeThread:newEpisodeThread,toggleAppearanceNote:toggleAppearanceNote,setAppearanceMediaFilter:setAppearanceMediaFilter,
   openAppearanceProduct:openAppearanceProduct};
 })();
 </script>
