@@ -2707,7 +2707,7 @@ function renderAppearanceBox(charaTag){
         '<button class="appear-vote-btn'+(voted?" voted":"")+'" onclick="A.voteAppearance(this.dataset.id,this.dataset.c)" data-id="'+esc(a.id)+'" data-c="'+esc(charaTag)+'">'+(voted?t("appear_voted"):t("appear_vote"))+'</button>'+
         editHtml+
         delTriggerHtml+
-        (((a.mediaType||"manga")==="manga"&&(ep=findEpisodeForLabel(a.label,charaTag))&&(epThr=findEpisodeThread(ep.n,episodePart(ep.t))))?
+        (((a.mediaType||"manga")==="manga"&&(epThr=findThreadForAppearance(a.label,charaTag)))?
           '<a class="appear-thread" href="/t/'+esc(epThr.id)+'" onclick="event.preventDefault();event.stopPropagation();A.openT(this.dataset.tid)" data-tid="'+esc(epThr.id)+'">'+t("appear_episode_thread")+'</a>':"")+
         (((a.mediaType||"manga")==="manga"&&(ep=findEpisodeForLabel(a.label,charaTag)))?
           '<a class="appear-read" href="'+esc(episodeUrl(ep))+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+t("appear_read_official")+'</a>':"")+
@@ -2848,34 +2848,40 @@ function episodeUrl(ep){ return episodeData.base+ep.id; }
 function toHalfDigits(str){ return String(str||"").replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);}); }
 function episodePart(text){ var m=String(text||"").match(/前編|中編|後編/); return m?m[0]:""; }
 
-/* ===== 最新話の感想スレとの紐づけ =====
-   スレのタイトルに「371話」のような話数が入っていれば、その話のスレとみなす。
-   (アニメの話数と混ざらないよう、「アニメ」「期」を含むタイトルは対象外。作品タグが別作品のスレも対象外) */
+/* ===== 話数ごとの感想スレとの紐づけ(どの漫画でも) =====
+   「作品タグ」が付いていて、タイトルに「371話」のような話数が入っているスレを、その作品のその話のスレとみなす。
+   スレタイの言い回しは自由(話数さえ入っていればOK)。アニメの話数と混ざらないよう「アニメ」「期」を含むタイトルは対象外。 */
 function threadEpisodeNum(t2){
-  if(!episodeData||!t2) return null;
-  if(t2.workTag&&t2.workTag!==episodeData.work) return null;
+  if(!t2||!t2.workTag) return null;
   var title=toHalfDigits(t2.title);
   if(/アニメ|期/.test(title)) return null;
-  if(!t2.workTag&&title.indexOf(episodeData.work)<0&&title.indexOf("最新")<0) return null;
   var m=title.match(/(\d{1,4})\s*話/);
   return m?Number(m[1]):null;
 }
-/* 話数 n(と前編/後編)のスレを探す。複数あれば新しいスレ。閲覧注意スレは出さない */
-function findEpisodeThread(n,part){
+/* 作品 work の 話数 n(と前編/後編)のスレを探す。複数あれば新しいスレ。閲覧注意スレは出さない */
+function findEpisodeThread(work,n,part){
   var best=null;
+  if(!work) return null;
   for(var i=0;i<th.length;i++){
     var t2=th[i];
-    if(t2.cautionReason||threadEpisodeNum(t2)!==n) continue;
+    if(t2.cautionReason||t2.workTag!==work||threadEpisodeNum(t2)!==n) continue;
     if(part&&episodePart(t2.title)&&episodePart(t2.title)!==part) continue;
     if(!best||t2.id>best.id) best=t2;
   }
   return best;
 }
+/* 登場回のラベル「371話　…」→ そのキャラの作品の、その話のスレ(マガポケの話数データが無い作品でもOK) */
+function findThreadForAppearance(label,charaTag){
+  var m=toHalfDigits(label).match(/^\s*第?\s*(\d+)\s*話/);
+  if(!m) return null;
+  var work=charaWork(charaTag);
+  return findEpisodeThread(work,Number(m[1]),episodePart(label));
+}
 /* スレの上に出す「📖 第N話「タイトル」をマガポケで読む」 */
 function episodeReadBox(t2){
   loadEpisodes();
   var n=threadEpisodeNum(t2);
-  if(!n) return "";
+  if(!n||!episodeData||t2.workTag!==episodeData.work) return ""; /* 話数データ(マガポケ)がある作品だけ */
   var eps=episodeData.episodes.filter(function(ep){return ep.n===n;});
   var part=episodePart(t2.title);
   if(part&&eps.length>1) eps=eps.filter(function(ep){return episodePart(ep.t)===part;});
@@ -2893,7 +2899,7 @@ function latestEpisodeBanner(){
   var pub=new Date(ep.d+"T00:00:00+09:00").getTime();
   if(!(pub>0)||Date.now()-pub>7*86400000||Date.now()<pub) return "";
   var part=episodePart(ep.t);
-  var thr=findEpisodeThread(ep.n,part);
+  var thr=findEpisodeThread(episodeData.work,ep.n,part);
   var btn=thr?
     '<a class="lep-btn" href="/t/'+esc(thr.id)+'" onclick="event.preventDefault();A.openT(this.dataset.tid)" data-tid="'+esc(thr.id)+'">'+t("latest_ep_go")+'</a>':
     '<button class="lep-btn" onclick="A.newEpisodeThread(this.dataset.n,this.dataset.p)" data-n="'+ep.n+'" data-p="'+esc(part)+'">'+t("latest_ep_new")+'</button>';
