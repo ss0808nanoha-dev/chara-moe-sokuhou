@@ -313,7 +313,9 @@ body.admin #contact-form label{color:#ff9966}
 .appear-spoiler-bar{padding:8px 10px;border-bottom:1px solid #ecd2c2;font-size:13px;color:#111;font-weight:700}
 .appear-spoiler-bar label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .appear-spoiler-bar input{width:16px;height:16px;margin:0;accent-color:#e05a00}
-.appear-note-hidden{font-size:11px;color:#777;margin-top:3px}
+.appear-note-hidden{font-size:11px;color:#777;margin-top:3px;cursor:pointer;align-self:flex-start;border-bottom:1px dashed #bbb}
+.appear-note-hidden:hover{color:#e05a00;border-bottom-color:#e05a00}
+.appear-note-toggle{cursor:pointer}
 .appear-thumb{flex-shrink:0;width:46px;height:66px;border-radius:3px;overflow:hidden;background:#f6ece6;display:block;line-height:0}
 .appear-thumb img{width:100%;height:100%;object-fit:cover;margin:0!important}
 .appear-read{font-size:11px;color:#2a5ca8;text-decoration:none;flex-shrink:0;margin-left:auto}
@@ -994,7 +996,7 @@ var I18N={
     appear_edit_level_prompt:"活躍レベルを数字で入力してください\n0＝なし（写っているだけ）\n1＝★1 セリフが細々とある程度\n2＝★2 セリフもコマもある\n3＝★3 過去編・ゴール・ゴールの解説・覚醒など",
     appear_edit_level_err:"活躍レベルは 0〜3 の数字で入力してください。",
     appear_level_not_ready:"★(活躍レベル)はデータベースの準備がまだのため保存できませんでした。★以外の内容は保存しました。",
-    appear_level_prefix:"活躍度：", appear_read_official:"📖 マガポケで読む ↗", appear_spoiler_show:"ネタバレを表示（メモ）", appear_note_hidden:"📝 メモあり（ネタバレ）",
+    appear_level_prefix:"活躍度：", appear_read_official:"📖 マガポケで読む ↗", appear_spoiler_show:"ネタバレを表示（メモ）", appear_note_hidden:"📝 メモあり（ネタバレ・タップで表示）",
     appear_source_ph:"出典（任意・例：単行本18巻おまけ／雑誌名・号）",
     appear_volume_ph:"単行本 何巻？（任意・例：18）", appear_volume_unit:"巻",
     appear_edit_media_prompt:"媒体を入力してください（漫画→m / アニメ→a / その他→o / 不明なら空欄）：",
@@ -1097,7 +1099,7 @@ var I18N={
     appear_edit_level_prompt:"Enter the role level as a number\n0 = none (only appears)\n1 = ★1 a few lines\n2 = ★2 lines and panels\n3 = ★3 backstory, goal, awakening, etc.",
     appear_edit_level_err:"Please enter a number from 0 to 3.",
     appear_level_not_ready:"The ★ level couldn't be saved yet (database not ready). Everything else was saved.",
-    appear_level_prefix:"Role: ", appear_read_official:"📖 Read on Magazine Pocket ↗", appear_spoiler_show:"Show spoilers (notes)", appear_note_hidden:"📝 Has a note (spoiler)",
+    appear_level_prefix:"Role: ", appear_read_official:"📖 Read on Magazine Pocket ↗", appear_spoiler_show:"Show spoilers (notes)", appear_note_hidden:"📝 Has a note (spoiler, tap to show)",
     appear_source_ph:"Source (optional, e.g. Vol.18 bonus / magazine issue)",
     appear_volume_ph:"Volume # (optional, e.g. 18)", appear_volume_unit:" vol.",
     appear_edit_media_prompt:"Enter the media type (manga -> m / anime -> a / other -> o / blank if unknown):",
@@ -1200,7 +1202,7 @@ var I18N={
     appear_edit_level_prompt:"활약 레벨을 숫자로 입력하세요\n0 = 없음\n1 = ★1 대사가 조금\n2 = ★2 대사와 컷이 있음\n3 = ★3 과거편·골·각성 등",
     appear_edit_level_err:"0~3 사이의 숫자로 입력하세요.",
     appear_level_not_ready:"★(활약 레벨)은 아직 저장할 수 없습니다(데이터베이스 준비 전). 나머지 내용은 저장했습니다.",
-    appear_level_prefix:"활약도: ", appear_read_official:"📖 마가포케에서 읽기 ↗", appear_spoiler_show:"스포일러 표시 (메모)", appear_note_hidden:"📝 메모 있음 (스포일러)",
+    appear_level_prefix:"활약도: ", appear_read_official:"📖 마가포케에서 읽기 ↗", appear_spoiler_show:"스포일러 표시 (메모)", appear_note_hidden:"📝 메모 있음 (스포일러·탭하면 표시)",
     appear_source_ph:"출처 (선택・예: 단행본 18권 부록／잡지명・호)",
     appear_volume_ph:"단행본 몇 권? (선택・예: 18)", appear_volume_unit:"권",
     appear_edit_media_prompt:"매체를 입력해 주세요 (만화→m / 애니→a / 기타→o / 모르면 공란):",
@@ -2672,7 +2674,10 @@ function renderAppearanceBox(charaTag){
         (a.level?'<span class="appear-level" title="'+esc(t("appear_level_t"+a.level))+'">'+t("appear_level_prefix")+'<b>'+"★".repeat(a.level)+'</b></span>':"")+
         '</span>'+
         /* メモはネタバレを含むので、「ネタバレを表示」がオンのときだけ中身を出す */
-        (a.note?(appearanceSpoilerOn?'<span class="appear-note">'+esc(a.note)+'</span>':'<span class="appear-note-hidden">'+t("appear_note_hidden")+'</span>'):"")+'</div>'+
+        /* 全体の「ネタバレを表示」がオフでも、1話ずつタップで開ける(開いたメモはもう一度タップで閉じる) */
+        (a.note?((appearanceSpoilerOn||revealedNotes[a.id])?
+          '<span class="appear-note'+(appearanceSpoilerOn?"":" appear-note-toggle")+'"'+(appearanceSpoilerOn?"":' onclick="A.toggleAppearanceNote(this.dataset.id)" data-id="'+esc(a.id)+'"')+'>'+esc(a.note)+'</span>':
+          '<span class="appear-note-hidden" onclick="A.toggleAppearanceNote(this.dataset.id)" data-id="'+esc(a.id)+'">'+t("appear_note_hidden")+'</span>'):"")+'</div>'+
         appearanceThumbHtml(a,charaTag)+
         '</div>'+
         '<div class="appear-item-actions">'+
@@ -2784,14 +2789,15 @@ async function loadAppearances(charaTag){
    登場回の入力候補(「157」→「157話　カイザー」)と、一覧の「マガポケで読む」リンクに使う。
    今はブルーロックだけ。取れなかったときは候補・リンクが出ないだけで、他は今まで通り動く。 */
 var episodeData=null;      /* {work,base,episodes:[{n,t,id,d}]} */
-var episodeLoading=false;
+var episodeLoading=false, episodeFailed=false;
 function loadEpisodes(){
-  if(episodeData||episodeLoading) return;
+  if(episodeData||episodeLoading||episodeFailed) return;
   episodeLoading=true;
   fetch("/api/episodes").then(function(r){return r.ok?r.json():null;}).then(function(j){
     episodeLoading=false;
-    if(j&&j.episodes&&j.episodes.length){ episodeData=j; render(); }
-  }).catch(function(e){ episodeLoading=false; console.error("episodes error:",e); });
+    if(j&&j.episodes&&j.episodes.length) episodeData=j; else episodeFailed=true;
+    render();
+  }).catch(function(e){ episodeLoading=false; episodeFailed=true; console.error("episodes error:",e); render(); });
 }
 function episodeLabel(ep){ return ep.n+"話　"+ep.t; }
 function episodeDatalistHtml(){
@@ -2838,6 +2844,7 @@ function appearanceThumbHtml(a,charaTag){
 }
 /* 描き直したあと、まだ画像の無い表紙枠に画像を入れる(取得は1キーにつき1回) */
 function fillAppearanceThumbs(){
+  if(!episodeData&&episodeLoading) return; /* 巻→ISBNの対応がまだ届いていない。届いたら描き直されるのでその時に取る */
   var els=document.querySelectorAll(".appear-thumb[data-thumb-key]");
   var keys={};
   for(var i=0;i<els.length;i++) keys[els[i].getAttribute("data-thumb-key")]=true;
@@ -2845,7 +2852,11 @@ function fillAppearanceThumbs(){
     if(appearThumbLoading[key]||appearThumbCache[key]!==undefined) return;
     appearThumbLoading[key]=true;
     var work=key.replace(/ \d+巻$/,"");
-    fetchRakutenItems(key===work?[work]:[key,work]).then(function(items){
+    var vm=key.match(/ (\d+)巻$/);
+    /* 巻数が分かっていれば、その巻のISBN(本の番号)で探す → 別の巻の表紙が出ない */
+    var isbn=(vm&&episodeData&&episodeData.volumes)?episodeData.volumes[String(Number(vm[1]))]:null;
+    var queries=isbn?[isbn,key,work]:(key===work?[work]:[key,work]);
+    fetchRakutenItems(queries).then(function(items){
       var it=(items||[]).filter(function(x){return x.img;})[0];
       appearThumbCache[key]=it?{img:it.img,link:it.link}:null;
     }).catch(function(e){ appearThumbCache[key]=null; console.error("thumb error:",e); }).then(function(){
@@ -2918,6 +2929,12 @@ function setAppearanceFormLevel(level){
     if(Number(btns[i].dataset.level)===(appearanceFormLevel||0)) btns[i].classList.add("on");
     else btns[i].classList.remove("on");
   }
+}
+var revealedNotes={}; /* 1話ずつ開いたメモ(この画面にいる間だけ覚える) */
+function toggleAppearanceNote(id){
+  id=Number(id);
+  if(revealedNotes[id]) delete revealedNotes[id]; else revealedNotes[id]=true;
+  render();
 }
 function setAppearanceSpoiler(on){
   appearanceSpoilerOn=!!on;
@@ -3785,7 +3802,7 @@ return{top:top,cat:cat,openT:openT,loadNew:loadNew,toggleForm:toggleForm,submit:
   toggleDeleteRequestForm:toggleDeleteRequestForm,submitDeleteRequest:submitDeleteRequest,voteDeleteAppearance:voteDeleteAppearance,
   editAppearance:editAppearance,verifyAppearanceEdit:verifyAppearanceEdit,
   toggleAppearanceCollapse:toggleAppearanceCollapse,toggleAppearanceListExpand:toggleAppearanceListExpand,setAppearanceSort:setAppearanceSort,
-  setAppearanceFormMedia:setAppearanceFormMedia,setAppearanceFormLevel:setAppearanceFormLevel,setAppearanceSpoiler:setAppearanceSpoiler,setAppearanceMediaFilter:setAppearanceMediaFilter,
+  setAppearanceFormMedia:setAppearanceFormMedia,setAppearanceFormLevel:setAppearanceFormLevel,setAppearanceSpoiler:setAppearanceSpoiler,toggleAppearanceNote:toggleAppearanceNote,setAppearanceMediaFilter:setAppearanceMediaFilter,
   openAppearanceProduct:openAppearanceProduct};
 })();
 </script>

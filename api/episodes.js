@@ -5,6 +5,9 @@
 //   取得に失敗しても保存済みの一覧だけで返すので、サイト側は止まらない。
 
 const SAVED = require("../data/bluelock-episodes.json"); // [{n, t, id, d}]
+// 単行本の巻数 → ISBN(国立国会図書館サーチで調べた通常版)。登場回の表紙画像を正しい巻で出すのに使う。
+// 新刊が出たら data/bluelock-volumes.json に1行足す(無い巻は「ブルーロック N巻」の検索で代用される)。
+const VOLUMES = require("../data/bluelock-volumes.json"); // {"18": "9784065272886", ...}
 
 const WORK = "ブルーロック";
 const BASE = "https://pocket.shonenmagazine.com/title/00617/episode/";
@@ -66,5 +69,5 @@ module.exports = async function handler(req, res) {
   res.statusCode = 200;
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Cache-Control", "s-maxage=3600, stale-while-revalidate=86400");
-  res.end(JSON.stringify({ work: WORK, base: BASE, episodes }));
+  res.end(JSON.stringify({ work: WORK, base: BASE, episodes, volumes: VOLUMES }));
 };
