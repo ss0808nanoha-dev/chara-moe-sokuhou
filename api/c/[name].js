@@ -66,6 +66,9 @@ async function sbGet(path) {
   return res.json();
 }
 
+// 作品名 → よく検索される略称
+const WORK_ABBR = { "ブルーロック": "ブルロ" };
+
 module.exports = async function handler(req, res) {
   try {
     const raw = req.query.name;
@@ -160,8 +163,13 @@ module.exports = async function handler(req, res) {
       work = countTop(await sbGet(`threads?work_tag=not.is.null&select=work_tag&limit=1000`));
     }
 
-    const pageTitle = `${displayName}の登場回・活躍回まとめ${work ? `【${work}】` : ""}｜${shortName || ""}語りスレ - キャラ萌え速報`;
-    const workOf = work ? `${work}の` : "";
+    // 作品の略称(例: ブルーロック → ブルロ)。「ネス 登場回 ブルロ」のような検索でも見つかるよう本文・説明・タイトルに入れる
+    const abbr = work ? WORK_ABBR[work] : null;
+    const workFull = work ? (abbr ? `${work}(${abbr})` : work) : "";
+    const makeTitle = (w) => `${displayName}の登場回・活躍回まとめ${w ? `【${w}】` : ""}｜${shortName || ""}語りスレ - キャラ萌え速報`;
+    // タイトルは60文字以内に収まるときだけ略称つき
+    const pageTitle = makeTitle(workFull).length <= 60 ? makeTitle(workFull) : makeTitle(work);
+    const workOf = work ? `${workFull}の` : "";
     const altNames = nicks.slice(1).filter((n) => n !== name);
     // 表記ゆれ・別の呼び名は、カッコの中にフルネームと並べる(例: イガグリ(五十嵐栗夢／五十嵐))
     const fullDisplay = shortName ? `${shortName}(${[name, ...altNames].join("／")})` : name;
