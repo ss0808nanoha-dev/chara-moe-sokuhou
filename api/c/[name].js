@@ -184,7 +184,7 @@ module.exports = async function handler(req, res) {
 <ol class="appear-list">${rankedAppearances
           .map(
             (a) => `
-  <li>${mediaTag(a) ? `<span class="media">${esc(mediaTag(a))}</span> ` : ""}${levelTag(a) ? `<span class="level" title="${esc(LEVEL_TITLES[a.level])}">${levelTag(a)}</span> ` : ""}<span class="label">${esc(a.label)}</span>${a.note ? `<span class="note"> - ${esc(a.note)}</span>` : ""}<span class="votes">(${a.votes}票)</span></li>`
+  <li>${mediaTag(a) ? `<span class="media">${esc(mediaTag(a))}</span> ` : ""}<span class="label">${esc(a.label)}</span>${levelTag(a) ? ` <span class="level" title="${esc(LEVEL_TITLES[a.level])}">${levelTag(a)}</span>` : ""}${a.note ? `<span class="note"> - ${esc(a.note)}</span>` : ""}<span class="votes">(${a.votes}票)</span></li>`
           )
           .join("")}
 </ol>`
@@ -220,7 +220,7 @@ h2{font-size:15px;color:#e05a00;margin-top:24px;border-bottom:2px solid #e05a00;
 .appear-list li{margin-bottom:6px;font-size:14px}
 .appear-list .note{color:#888;font-size:13px}
 .appear-list .media{font-size:11px;background:#fff0e0;color:#c04a00;border-radius:999px;padding:1px 7px;margin-right:2px}
-.appear-list .level{color:#e0a000;font-size:12px;margin-right:2px}
+.appear-list .level{color:#e0a000;font-size:12px;margin-left:2px}
 .appear-list .votes{color:#c04a00;font-size:12px;margin-left:4px}
 .thread-list{list-style:none;padding:0}
 .thread-list li{border-bottom:1px solid #ecd2c2;padding:8px 0}

@@ -55,18 +55,19 @@ input:focus{outline:none;border-color:#e05a00;box-shadow:0 0 0 2px rgba(224,90,0
 <h1>📝 登場回クイック投稿（自分用）</h1>
 <div class="card">
   <div class="media-row">
-    <button type="button" class="media-btn on" id="media-anime" onclick="setMedia('anime')">📺 アニメ</button>
-    <button type="button" class="media-btn" id="media-manga" onclick="setMedia('manga')">📖 漫画</button>
+    <button type="button" class="media-btn on" id="media-manga" onclick="setMedia('manga')">📖 漫画</button>
+    <button type="button" class="media-btn" id="media-anime" onclick="setMedia('anime')">📺 アニメ</button>
     <button type="button" class="media-btn" id="media-other" onclick="setMedia('other')">📌 その他</button>
   </div>
 
-  <div id="vol-wrap">
+  <div id="vol-wrap" style="display:block">
     <label for="vol-inp" id="vol-label">単行本 何巻？</label>
     <input type="text" id="vol-inp" placeholder="例：18" inputmode="numeric" maxlength="40">
   </div>
 
   <label for="label-inp">登場回</label>
-  <input type="text" id="label-inp" placeholder="例：3期5話" maxlength="60">
+  <input type="text" id="label-inp" placeholder="例：157 と打つと「157話　カイザー」が候補に出ます" maxlength="60" list="episode-list" autocomplete="off">
+  <datalist id="episode-list"></datalist>
 
   <div class="section-title">この回に登場したキャラ</div>
   <div class="level-guide">活躍：★1 セリフが細々とある程度／★2 セリフもコマもある／★3 過去編・ゴール・ゴールの解説・覚醒など／なし セリフがなく写っているだけ</div>
@@ -92,7 +93,7 @@ function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 /* 本サイト(index.html)と同じ匿名ID方式。これで後からメインサイト側でも編集・削除依頼ができる */
 var myIp=(function(){var v=lsGet("kmh_ip");if(!v){v=Math.random().toString(36).slice(2,10).toUpperCase();lsSet("kmh_ip",v);}return v;})();
 
-var currentMedia="anime";
+var currentMedia="manga";
 function setMedia(m){
   currentMedia=m;
   document.getElementById("media-anime").classList.toggle("on",m==="anime");
@@ -101,6 +102,10 @@ function setMedia(m){
   /* 漫画→単行本の巻数、その他→出典(単行本のおまけ・雑誌の号など)として同じ欄を使う */
   document.getElementById("vol-wrap").style.display=(m==="manga"||m==="other")?"block":"none";
   var vl=document.getElementById("vol-label"), vi=document.getElementById("vol-inp");
+  /* 話数→タイトルの候補は漫画の話数なので、漫画のときだけ出す */
+  var li=document.getElementById("label-inp");
+  if(m==="manga") li.setAttribute("list","episode-list"); else li.removeAttribute("list");
+  li.placeholder=(m==="manga")?"例：157 と打つと「157話　カイザー」が候補に出ます":"例：3期5話";
   if(m==="other"){ vl.textContent="出典（任意）"; vi.placeholder="例：単行本18巻おまけ／週刊少年マガジン2026年10号"; vi.inputMode="text"; }
   else { vl.textContent="単行本 何巻？"; vi.placeholder="例：18"; vi.inputMode="numeric"; }
 }
@@ -206,6 +211,14 @@ async function loadCharaList(){
   }catch(e){ console.error("loadCharaList error:",e); }
 }
 loadCharaList();
+
+/* 漫画の話数・タイトル候補(/api/episodes)。取れなければ候補が出ないだけ */
+fetch("/api/episodes").then(function(r){return r.ok?r.json():null;}).then(function(j){
+  if(!j||!j.episodes) return;
+  document.getElementById("episode-list").innerHTML=j.episodes.map(function(ep){
+    return '<option value="'+esc(ep.n+"話　"+ep.t)+'">';
+  }).join("");
+}).catch(function(e){ console.error("episodes error:",e); });
 
 var recentEntries=[];
 function renderRecent(){
