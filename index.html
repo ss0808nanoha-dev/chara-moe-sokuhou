@@ -975,7 +975,7 @@ var I18N={
     notice:"⚠️ このサイトは翻訳機能を使用しています。\n元の言語以外では、表示に多少のずれが生じる場合があります。\nあらかじめご了承ください。",
     notice_ok:"OK・サイトへ進む",
     translate:"🌐 翻訳", show_original:"🔼 原文に戻す", tl_translating:"翻訳中...", tl_tag:"翻訳", tl_fail:"翻訳に失敗しました。少し時間をおいてお試しください。", ad_label:"PR・広告",
-    thumb_label:"🖼 サムネイル画像（任意）", thumb_uploading:"画像をアップロード中...", thumb_toobig:"画像は5MB以下にしてください。", thumb_fail:"画像のアップロードに失敗しました: ", ad_related:"PR・関連商品", hero_badge:"👑 いま一番アツい", hero_jack:"今ダラルズをジャック中！🎉", hero_cta:"このキャラのスレを見る →",
+    thumb_label:"🖼 サムネイル画像（任意）", thumb_uploading:"画像をアップロード中...", thumb_toobig:"画像が大きすぎます（小さくしても5MBを超えました）。別の画像を選んでください。", thumb_fail:"画像のアップロードに失敗しました: ", ad_related:"PR・関連商品", hero_badge:"👑 いま一番アツい", hero_jack:"今ダラルズをジャック中！🎉", hero_cta:"このキャラのスレを見る →",
     appear_hdr:"🎬 登場回・活躍回", appear_add_btn:"📝 登場回を投稿",
     appear_label_ph:"登場回（例：アニメ1期 第5話）", appear_note_ph:"ひとことコメント（任意）",
     appear_submit:"投稿する", appear_cancel:"キャンセル",
@@ -1083,7 +1083,7 @@ var I18N={
     notice:"⚠️ This site uses machine translation.\nThere may be slight inaccuracies outside the original language.\nThank you for understanding.",
     notice_ok:"OK, enter the site",
     translate:"🌐 Translate", show_original:"🔼 Show original", tl_translating:"Translating...", tl_tag:"Translation", tl_fail:"Translation failed. Please try again in a moment.", ad_label:"PR / Ad",
-    thumb_label:"🖼 Thumbnail image (optional)", thumb_uploading:"Uploading image...", thumb_toobig:"Please use an image under 5MB.", thumb_fail:"Image upload failed: ", ad_related:"PR / Related items", hero_badge:"👑 Hottest right now", hero_jack:"is taking over now! 🎉", hero_cta:"See threads →",
+    thumb_label:"🖼 Thumbnail image (optional)", thumb_uploading:"Uploading image...", thumb_toobig:"The image is too large (still over 5MB after resizing). Please choose another image.", thumb_fail:"Image upload failed: ", ad_related:"PR / Related items", hero_badge:"👑 Hottest right now", hero_jack:"is taking over now! 🎉", hero_cta:"See threads →",
     appear_hdr:"🎬 Notable Appearances", appear_add_btn:"📝 Add an Episode",
     appear_label_ph:"Episode (e.g. Season 1 Ep.5)", appear_note_ph:"Comment (optional)",
     appear_submit:"Submit", appear_cancel:"Cancel",
@@ -1191,7 +1191,7 @@ var I18N={
     notice:"⚠️ 이 사이트는 번역 기능을 사용합니다.\n원래 언어가 아닌 경우 표시에 다소 차이가 있을 수 있습니다.\n양해 부탁드립니다.",
     notice_ok:"확인, 사이트로 이동",
     translate:"🌐 번역", show_original:"🔼 원문 보기", tl_translating:"번역 중...", tl_tag:"번역", tl_fail:"번역에 실패했습니다. 잠시 후 다시 시도해 주세요.", ad_label:"PR · 광고",
-    thumb_label:"🖼 썸네일 이미지 (선택)", thumb_uploading:"이미지 업로드 중...", thumb_toobig:"이미지는 5MB 이하로 해주세요.", thumb_fail:"이미지 업로드에 실패했습니다: ", ad_related:"PR · 관련 상품", hero_badge:"👑 지금 가장 핫한", hero_jack:"지금 점령 중! 🎉", hero_cta:"글 보러 가기 →",
+    thumb_label:"🖼 썸네일 이미지 (선택)", thumb_uploading:"이미지 업로드 중...", thumb_toobig:"이미지가 너무 큽니다 (줄여도 5MB를 넘습니다). 다른 이미지를 선택해 주세요.", thumb_fail:"이미지 업로드에 실패했습니다: ", ad_related:"PR · 관련 상품", hero_badge:"👑 지금 가장 핫한", hero_jack:"지금 점령 중! 🎉", hero_cta:"글 보러 가기 →",
     appear_hdr:"🎬 등장회·활약회", appear_add_btn:"📝 등장회 등록",
     appear_label_ph:"등장회 (예: 애니 1기 5화)", appear_note_ph:"한마디 코멘트 (선택)",
     appear_submit:"등록하기", appear_cancel:"취소",
@@ -2020,6 +2020,8 @@ async function submit(){
     var thumbInp=document.getElementById("f-thumb");
     var thumbFile=thumbInp&&thumbInp.files&&thumbInp.files[0];
     if(thumbFile){
+      if(subBtn) subBtn.textContent=t("thumb_uploading");
+      thumbFile=await shrinkImage(thumbFile);
       if(thumbFile.size>5*1024*1024){
         alert(t("thumb_toobig"));
         if(subBtn){subBtn.disabled=false;subBtn.textContent=t("submit_btn");}
@@ -3841,6 +3843,36 @@ async function postToServer(payload){
   }
 }
 
+/* ===== サムネ画像を、アップロード前にこの端末で小さくする =====
+   長い辺を最大1280pxにして JPEG(画質82%)で保存し直す(数MBの写真 → だいたい100〜300KB)。
+   画面に出る大きさは変わらない。保存容量と表示の速さのため。
+   動くGIF(動きが消えるため)、小さくならなかったとき、変換に失敗したときは元の画像のまま。 */
+var SHRINK_MAX=1280, SHRINK_QUALITY=0.82;
+function shrinkImage(file){
+  return new Promise(function(resolve){
+    if(!file||!/^image\/(jpeg|png|webp|bmp)$/.test(file.type||"")){ resolve(file); return; }
+    var url=URL.createObjectURL(file);
+    var img=new Image();
+    img.onload=function(){
+      try{
+        var w=img.naturalWidth, h=img.naturalHeight;
+        var scale=Math.min(1,SHRINK_MAX/Math.max(w,h));
+        var cw=Math.max(1,Math.round(w*scale)), ch=Math.max(1,Math.round(h*scale));
+        var cv=document.createElement("canvas"); cv.width=cw; cv.height=ch;
+        var ctx=cv.getContext("2d");
+        ctx.fillStyle="#fff"; ctx.fillRect(0,0,cw,ch); /* 透明部分は白に */
+        ctx.drawImage(img,0,0,cw,ch);
+        cv.toBlob(function(blob){
+          URL.revokeObjectURL(url);
+          if(!blob||blob.size>=file.size){ resolve(file); return; }
+          resolve(new File([blob],(file.name||"image").replace(/\.[^.]*$/,"")+".jpg",{type:"image/jpeg"}));
+        },"image/jpeg",SHRINK_QUALITY);
+      }catch(e){ URL.revokeObjectURL(url); console.error("shrink error:",e); resolve(file); }
+    };
+    img.onerror=function(){ URL.revokeObjectURL(url); resolve(file); };
+    img.src=url;
+  });
+}
 async function reply(){
   var body=(document.getElementById("r-body")||{}).value||"";
   if(!body.trim())return;
