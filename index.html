@@ -190,6 +190,7 @@ body.admin .admin-tag-btn:hover{background:#cc4422;color:#fff}
 .pno{color:#e05a00;font-weight:700;margin-right:5px}
 .pname{color:#228b22;font-weight:700;margin-right:5px}
 .pname.op{color:#e05a00}
+.admin-mark{color:#e0a000;font-size:14px;margin-left:1px;cursor:help}
 .pname.lang-ja{color:#1a56a0}
 .pname.lang-ko{color:#7c4dff}
 .pname.lang-en{color:#5fa600}
@@ -958,6 +959,9 @@ var I18N={
     confirm_del_post:"このレスを削除しますか？", confirm_report:"このレスを通報しますか？\n（規約違反のレスに対してのみ使用してください）",
     report_done:"報告を受け付けました。ご協力ありがとうございます。", already_reported:"このレスは既に報告済みです。",
     op_only:"「スレ主」はスレを立てた方専用です。",
+    admin_name_only:"「管理人」「管理者」という名前は管理人専用です。別の名前で書き込んでください。",
+    admin_mark_only:"名前に「★」は使えません（管理人の印のため）。",
+    admin_mark_title:"本物の管理人の書き込みです",
     ng_word:"⚠️ 攻撃的な表現・暴言が含まれているようです。ここは叩き・誹謗中傷のない場所です。表現を見直してみてください。",
     oppass_short:"スレ主合言葉は4文字以上で設定してください。空欄でもOKです。",
     body_empty:"本文を入力してください。",
@@ -1063,6 +1067,9 @@ var I18N={
     confirm_del_post:"Delete this reply?", confirm_report:"Report this reply?\n(Only for posts that violate the rules)",
     report_done:"Report received. Thank you for your help.", already_reported:"You have already reported this reply.",
     op_only:"The name \"OP\" is reserved for the thread owner.",
+    admin_name_only:"The names \"管理人\" / \"管理者\" (admin) are reserved for the site admin. Please use another name.",
+    admin_mark_only:"\"★\" can't be used in names (it marks the site admin).",
+    admin_mark_title:"Posted by the site admin",
     ng_word:"⚠️ This may contain aggressive or abusive language. This is a place free of attacks and insults. Please reconsider your wording.",
     oppass_short:"The passphrase must be 4+ characters. Leaving it blank is OK.",
     body_empty:"Please enter a message.",
@@ -1168,6 +1175,9 @@ var I18N={
     confirm_del_post:"이 댓글을 삭제할까요?", confirm_report:"이 댓글을 신고할까요?\n(규칙 위반 게시물에만 사용하세요)",
     report_done:"신고가 접수되었습니다. 협조해 주셔서 감사합니다.", already_reported:"이미 신고한 댓글입니다.",
     op_only:"'글쓴이' 이름은 스레드 작성자 전용입니다.",
+    admin_name_only:"'管理人' / '管理者'(관리자) 이름은 사이트 관리자 전용입니다. 다른 이름으로 작성해 주세요.",
+    admin_mark_only:"이름에 '★'는 사용할 수 없습니다 (관리자 표시용).",
+    admin_mark_title:"사이트 관리자의 글입니다",
     ng_word:"⚠️ 공격적이거나 폭언이 포함된 것 같습니다. 이곳은 비방·욕설 없는 공간입니다. 표현을 다시 검토해 주세요.",
     oppass_short:"암호는 4자 이상이어야 합니다. 비워둬도 됩니다.",
     body_empty:"본문을 입력해 주세요.",
@@ -2000,6 +2010,7 @@ async function submit(){
   if(!ok)return;
   var name=(document.getElementById("f-name")||{}).value||"";
   if(ngAlert([{label:"タイトル",val:title},{label:"本文",val:body},{label:"名前",val:name}])) return;
+  name=checkAdminName(name); if(name===null) return;
   var postLang=lsGet("kmh_post_lang")||uiLang||"ja";
   var subBtn=document.querySelector("#fwrap .sub-btn");
   if(subBtn){subBtn.disabled=true;subBtn.textContent=t("submitting");}
@@ -3358,7 +3369,7 @@ function renderThread(){
       (adminMode?'<input type="checkbox" class="bulk-del-chk" data-pid="'+esc(pst.id)+'" '+(selectedPosts[pst.id]?"checked":"")+' onchange="A.toggleSelectPost(this.dataset.pid,this.checked)" style="margin-right:4px">':"")+
       (showMedal?'<span style="font-size:14px;margin-right:3px">🥇</span>':"")+
       '<span class="pno" onclick="A.anchor('+(i+1)+')" title="このレスに返信">'+(i+1)+'</span>'+
-      '<span class="pname'+(isOPp?" op":"")+langCls+'">'+(isOPp?'<span class="opbg">OP</span>':"")+esc(name)+flag+'</span>'+
+      '<span class="pname'+(isOPp?" op":"")+langCls+'">'+(isOPp?'<span class="opbg">OP</span>':"")+postNameHtml(name)+flag+'</span>'+
       '<span class="pdate">'+fmt(pst.ts)+'</span>'+
       '&nbsp;<span style="font-size:11px;color:'+(pst.reportedByMe?"#888":"#ddd")+';cursor:pointer" onclick="A.report(this.dataset.pid)" data-pid="'+esc(pst.id)+'">'+(pst.reportedByMe?t("reported"):t("report"))+'</span>'+
       (canDeletePost?'&nbsp;<span style="font-size:11px;color:#ddd;cursor:pointer" onclick="A.deletePost(this.dataset.tid,this.dataset.pid)" data-tid="'+esc(t2.id)+'" data-pid="'+esc(pst.id)+'">'+t("del")+'</span>':"")+
@@ -3774,6 +3785,35 @@ function containsNG(text){
   }
   return false;
 }
+/* ===== 「管理人」「管理者」は管理者モードのときだけ =====
+   全角/半角・空白・記号を取り除いてから見るので「管 理 人」「管理人です♪」なども止める。
+   ★は本物の管理人の印なので、管理者モード以外では名前に使えない。
+   管理者モードで「管理人」「管理者」と書いたときは、名前の最後に★を付けて保存する。
+   戻り値: 保存する名前 / null(書き込みを止めた) */
+var ADMIN_MARK="★";
+function isAdminName(name){
+  var n=String(name||"").normalize("NFKC").replace(/[\s\p{P}\p{S}]/gu,"");
+  return n.indexOf("管理人")>=0||n.indexOf("管理者")>=0;
+}
+function checkAdminName(name){
+  name=String(name||"").trim();
+  var wantsAdmin=isAdminName(name);
+  if(!adminMode){
+    if(wantsAdmin){ alert(t("admin_name_only")); return null; }
+    if(name.indexOf(ADMIN_MARK)>=0){ alert(t("admin_mark_only")); return null; }
+    return name;
+  }
+  if(wantsAdmin&&name.slice(-ADMIN_MARK.length)!==ADMIN_MARK) name+=ADMIN_MARK;
+  return name;
+}
+/* 名前の表示。★で終わる名前(=管理者モードで書いた管理人)は、★を目立つ印にして出す */
+function postNameHtml(name){
+  name=String(name||"");
+  if(name.slice(-ADMIN_MARK.length)===ADMIN_MARK&&isAdminName(name)){
+    return esc(name.slice(0,-ADMIN_MARK.length))+'<span class="admin-mark" title="'+esc(t("admin_mark_title"))+'">'+ADMIN_MARK+'</span>';
+  }
+  return esc(name);
+}
 function ngAlert(fields){
   for(var i=0;i<fields.length;i++){
     var hit=containsNG(fields[i].val);
@@ -3811,6 +3851,7 @@ async function reply(){
     var isOPByPassword=st.thread&&isVerifiedOp(st.thread.id);
     if(!(isOPByUid||isOPByPassword)){alert(t("op_only"));return;}
   }
+  name=checkAdminName(name); if(name===null) return;
   var postLang=lsGet("kmh_post_lang")||uiLang||"ja";
   var replyBtn=document.querySelector("#reply-box .sub-btn");
   if(replyBtn){replyBtn.disabled=true;replyBtn.textContent=t("submitting");}
