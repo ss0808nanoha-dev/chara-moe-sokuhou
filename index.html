@@ -1501,17 +1501,27 @@ async function setOpPassword(tid){
     await loadAll();
   }catch(e){alert(t("setpw_fail")+(e.message||e));}
 }
+/* 合言葉の照合。データベースの中で照合して「合っている/違う/合言葉なし(null)」だけを返してもらう
+   (合言葉そのものはブラウザに読み込まない)。照合用の関数がまだ無い(SQL未実行)ときだけ従来の方法で照合する */
+async function checkPassword(fn,args,table,col,id){
+  var r=await sb.rpc(fn,args);
+  if(!r.error) return r.data===null||r.data===undefined?null:!!r.data;
+  if(r.error.code!=="PGRST202"&&!/function/i.test(r.error.message||"")) throw r.error;
+  var res=await sb.from(table).select(col).eq("id",id).single();
+  if(res.error) throw res.error;
+  var saved=res.data&&res.data[col];
+  if(!saved) return null;
+  return saved===args.p_password;
+}
 async function recoverOp(tid){
   var pwd=prompt(t("recover_prompt"));
   if(pwd===null) return;
   pwd=pwd.trim();
   if(pwd.length<4){alert(t("recover_short"));return;}
   try{
-    var res=await sb.from("threads").select("op_password").eq("id",Number(tid)).single();
-    if(res.error) throw res.error;
-    var savedPwd=res.data&&res.data.op_password;
-    if(!savedPwd){alert(t("recover_none"));return;}
-    if(savedPwd===pwd){
+    var ok=await checkPassword("verify_thread_password",{p_thread_id:Number(tid),p_password:pwd},"threads","op_password",Number(tid));
+    if(ok===null){alert(t("recover_none"));return;}
+    if(ok){
       addVerifiedOp(tid);
       alert(t("recover_ok"));
       render();
@@ -1727,12 +1737,17 @@ async function logoTap(){
 /* ============================================================
    Supabaseとのデータやりとり
    ============================================================ */
+var THREAD_COLS="id,created_at,title,cat,mag_tag,work_tag,chara_tag,kanso,op_uid,thumb_url,caution_reason";
+var POST_COLS="id,created_at,thread_id,name,body,uid,deleted,medal_hidden,post_lang";
 async function loadAll(){
   loading=true;
   render();
   try{
-    var tRes=await sb.from("threads").select("*").order("id",{ascending:true});
-    var pRes=await sb.from("posts").select("*").order("id",{ascending:true});
+    /* IPアドレス(posts.ip_address)と合言葉(threads.op_password)は読まない。必要な列だけ名前で指定する。
+       has_op_password(合言葉があるか)は後から追加する列なので、まだ無いときは従来どおり全列で読む */
+    var tRes=await sb.from("threads").select(THREAD_COLS+",has_op_password").order("id",{ascending:true});
+    if(tRes.error) tRes=await sb.from("threads").select("*").order("id",{ascending:true});
+    var pRes=await sb.from("posts").select(POST_COLS).order("id",{ascending:true});
     var lRes=await sb.from("likes").select("*");
     var rRes=await sb.from("reports").select("*");
     if(tRes.error) throw tRes.error;
@@ -1783,7 +1798,7 @@ async function loadAll(){
       return {
         id:t2.id, title:t2.title, cat:t2.cat, tags:tags,
         workTag:t2.work_tag||"", charaTag:t2.chara_tag||"", magTag:t2.mag_tag||"",
-        kanso:!!t2.kanso, hasOpPassword:!!t2.op_password, cautionReason:t2.caution_reason||"",
+        kanso:!!t2.kanso, hasOpPassword:(t2.has_op_password!=null?!!t2.has_op_password:!!t2.op_password), cautionReason:t2.caution_reason||"",
         titleLang:(tposts[0]&&tposts[0].postLang)||null,
         thumbUrl:t2.thumb_url||null,
         posts:tposts
@@ -2082,7 +2097,7 @@ async function submit(){
       title:title.trim(), cat:c,
       mag_tag:fMag||null, work_tag:fWork||null, chara_tag:fChara||null,
       op_uid:myIp, op_password:opPass||null, thumb_url:thumbUrl
-    }).select();
+    }).select("id");
     if(tIns.error) throw tIns.error;
     var newThread=tIns.data[0];
     var pIns=await postToServer({
@@ -3347,11 +3362,9 @@ async function verifyAppearanceEdit(id,charaTag){
   pwd=pwd.trim();
   if(pwd.length<4){ alert(t("recover_short")); return; }
   try{
-    var res=await sb.from("chara_appearances").select("edit_password").eq("id",id).single();
-    if(res.error) throw res.error;
-    var saved=res.data&&res.data.edit_password;
-    if(!saved){ alert(t("appear_verify_none")); return; }
-    if(saved===pwd){
+    var ok=await checkPassword("verify_appearance_password",{p_appearance_id:id,p_password:pwd},"chara_appearances","edit_password",id);
+    if(ok===null){ alert(t("appear_verify_none")); return; }
+    if(ok){
       addVerifiedAppearance(id);
       render();
       editAppearance(id,charaTag);
