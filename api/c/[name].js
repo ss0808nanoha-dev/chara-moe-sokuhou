@@ -217,6 +217,18 @@ module.exports = async function handler(req, res) {
 </ul>`
       : "";
 
+    // キャラ名タグのスレが少ないキャラ(千切など)は、同じ作品の新しいスレも載せて、スレへたどれるようにする
+    const listedIds = new Set(threadList.map((th) => th.id));
+    const workRecent = threadList.length < 5 && Array.isArray(workThreads)
+      ? workThreads.filter((th) => !listedIds.has(th.id)).slice(0, 10)
+      : [];
+    const workRecentHtml = workRecent.length
+      ? `<h2>${esc(work)}の新着スレッド</h2>
+<ul class="thread-list">${workRecent.map((th) => `
+  <li><a href="/t/${th.id}">${esc(th.title)}</a></li>`).join("")}
+</ul>`
+      : "";
+
     const html = `<!doctype html>
 <html lang="ja">
 <head>
@@ -252,6 +264,7 @@ h2{font-size:15px;color:#e05a00;margin-top:24px;border-bottom:2px solid #e05a00;
 <p class="lead">${esc(leadText)}</p>
 ${appearancesHtml}
 ${threadsHtml}
+${workRecentHtml}
 ${workEps.length ? `<p><a class="back" href="${hubPath(work)}">${esc(work)} 最新話 感想・ネタバレまとめ →</a></p>` : ""}
 <a class="back" href="/">← キャラ萌え速報 トップへ</a>
 </body>
