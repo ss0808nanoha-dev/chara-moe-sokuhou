@@ -89,14 +89,14 @@ module.exports = async function handler(req, res) {
     const abbr = WORK_ABBR[work];
     const workFull = abbr ? `${work}(${abbr})` : work;
     const oldestN = eps[eps.length - 1].n;
-    const pageTitle = `${work} 最新話 感想・ネタバレまとめ【第${latestN}話】｜キャラ萌え速報`;
+    const pageTitle = `${work} 最新話 感想まとめ【第${latestN}話・ネタバレ注意】｜キャラ萌え速報`;
     const description = `${workFull}の最新話・第${latestN}話の感想・ネタバレ考察スレと、過去の話数（第${oldestN}話〜第${latestN}話）の本誌感想スレのまとめです。毎週の最新話に合わせて自動で更新されます。`;
     const url = `${SITE_URL}${hubPath(work)}`;
 
     const epLabel = (x) => `第${x.n}話${x.part ? `（${x.part}）` : ""}`;
     const latestEp = epFor(latest);
     const latestHtml = `<section class="latest">
-<h2>${esc(work)} 最新話（第${latestN}話）の感想・ネタバレスレ</h2>
+<h2>${esc(work)} 最新話（第${latestN}話）の感想スレ</h2>
 <p class="ep-name">${esc(epLabel(latest))}${latestEp ? `「${esc(latestEp.t)}」` : ""}</p>
 <p><a class="thread" href="/t/${latest.thread.id}">${esc(latest.thread.title)}</a> <span class="meta">${count[latest.thread.id] || 0}レス${last[latest.thread.id] ? `・最終書き込み ${fmtDate(last[latest.thread.id])}` : ""}</span></p>
 ${latestEp ? `<p><a class="read" href="${esc(epUrl(latestEp))}" rel="noopener">📖 第${latestEp.n}話「${esc(latestEp.t)}」をマガポケ(公式)で読む</a></p>` : ""}
@@ -141,7 +141,7 @@ h2{font-size:15px;color:#e05a00;margin-top:24px;border-bottom:2px solid #e05a00;
 </style>
 </head>
 <body>
-<h1>${esc(work)} 最新話 感想・ネタバレまとめ</h1>
+<h1>${esc(work)} 最新話 感想まとめ【ネタバレ注意】</h1>
 <p class="lead">${esc(workFull)}の本誌最新話の感想・ネタバレ考察スレをまとめています。最新話は第${latestN}話。新しい話の感想スレが立つと、このページに自動で追加されます。</p>
 ${latestHtml}
 ${pastHtml}

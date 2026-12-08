@@ -265,7 +265,7 @@ h2{font-size:15px;color:#e05a00;margin-top:24px;border-bottom:2px solid #e05a00;
 ${appearancesHtml}
 ${threadsHtml}
 ${workRecentHtml}
-${workEps.length ? `<p><a class="back" href="${hubPath(work)}">${esc(work)} 最新話 感想・ネタバレまとめ →</a></p>` : ""}
+${workEps.length ? `<p><a class="back" href="${hubPath(work)}">${esc(work)} 最新話 感想まとめ【ネタバレ注意】→</a></p>` : ""}
 <a class="back" href="/">← キャラ萌え速報 トップへ</a>
 </body>
 </html>`;

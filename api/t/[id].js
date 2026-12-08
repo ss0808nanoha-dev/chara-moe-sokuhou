@@ -131,7 +131,7 @@ h1{font-size:19px;color:#c04a00;margin-bottom:4px}
 <body>
 <h1>${esc(thread.title)}</h1>
 ${tagsHtml}
-${hubHref ? `<p><a class="back" href="${hubHref}">${esc(thread.work_tag)} 最新話 感想・ネタバレまとめ →</a></p>` : ""}
+${hubHref ? `<p><a class="back" href="${hubHref}">${esc(thread.work_tag)} 最新話 感想まとめ【ネタバレ注意】→</a></p>` : ""}
 <div class="posts">${postsHtml}</div>
 ${charaHref ? `<a class="back" href="${charaHref}">${esc(thread.chara_tag)}の登場回・活躍回まとめ →</a><br>` : ""}
 <a class="back" href="/">← キャラ萌え速報 トップへ</a>

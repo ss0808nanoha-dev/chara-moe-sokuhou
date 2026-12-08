@@ -1037,7 +1037,7 @@ var I18N={
     appear_level_not_ready:"★(活躍レベル)はデータベースの準備がまだのため保存できませんでした。★以外の内容は保存しました。",
     appear_read_official:"📖 マガポケで読む ↗", appear_spoiler_show:"ネタバレを表示（メモ）", appear_note_hidden:"📝 メモあり（ネタバレ・タップで表示）",
     appear_level_prefix:"活躍度：", appear_episode_thread:"💬 この話のスレ",
-    ep_hub_title:"{w} 最新話 感想・ネタバレまとめ", ep_hub_link:"📚 {w} 最新話（第{n}話）感想・ネタバレまとめ →",
+    ep_hub_title:"{w} 最新話 感想まとめ【ネタバレ注意】", ep_hub_link:"📚 {w} 最新話（第{n}話）感想まとめ【ネタバレ注意】→",
     ep_hub_lead:"{w}の本誌最新話の感想スレと、過去の話数の感想スレをまとめています（最新は第{n}話）。新しい話のスレが立つと自動で追加されます。",
     ep_hub_latest:"🆕 最新話の感想スレ", ep_hub_read:"📖 マガポケで読む ↗", ep_hub_past:"過去の話数の感想スレ（新しい順）", ep_hub_empty:"まだ話数の感想スレがありません。",
     ep_read:"📖 第{n}話「{t}」をマガポケで読む ↗",
@@ -2169,7 +2169,7 @@ function renderBc(){
 }
 function updateTitle(){
   if(st.thread){ document.title=st.thread.title+" - キャラ萌え速報"; return; }
-  if(st.ep){ var ex=workEpisodeThreads(st.ep); document.title=st.ep+" 最新話 感想・ネタバレまとめ"+(ex.length?"【第"+ex[0].n+"話】":"")+"｜キャラ萌え速報"; return; }
+  if(st.ep){ var ex=workEpisodeThreads(st.ep); document.title=st.ep+" 最新話 感想まとめ【"+(ex.length?"第"+ex[0].n+"話・":"")+"ネタバレ注意】｜キャラ萌え速報"; return; }
   document.title="キャラ萌え速報";
 }
 function render(){
@@ -2935,7 +2935,7 @@ function findThreadForAppearance(label,charaTag){
   var work=charaWork(charaTag);
   return findEpisodeThread(work,Number(m[1]),episodePart(label));
 }
-/* ===== 「〇〇 最新話 感想・ネタバレまとめ」(/ep/作品名) =====
+/* ===== 「〇〇 最新話 感想まとめ【ネタバレ注意】」(/ep/作品名) =====
    その作品の話数スレを、新しい話から順に {t2,n,part} で返す(後編→前編、同じ話は新しいスレが先) */
 var EP_PART_ORDER={"後編":3,"中編":2,"前編":1,"":0};
 function workEpisodeThreads(work){
