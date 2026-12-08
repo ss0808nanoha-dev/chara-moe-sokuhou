@@ -2,6 +2,7 @@
   "rewrites": [
     { "source": "/t/:id", "destination": "/api/t/:id" },
     { "source": "/c/:name", "destination": "/api/c/:name" },
+    { "source": "/ep/:work", "destination": "/api/ep/:work" },
     { "source": "/sitemap.xml", "destination": "/api/sitemap.xml" }
   ]
 }

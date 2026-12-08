@@ -321,6 +321,31 @@ body.admin #contact-form label{color:#ff9966}
 .appear-thumb img{width:100%;height:100%;object-fit:cover;margin:0!important}
 .appear-thread{font-size:11px;color:#e05a00;font-weight:700;text-decoration:none;flex-shrink:0}
 .appear-thread:hover{text-decoration:underline}
+.ep-hub{background:#fff;border:1px solid #ecd2c2;padding:12px 14px}
+.ep-hub-h1{font-size:18px;color:#c04a00;margin:0 0 4px}
+.ep-hub-lead{font-size:12px;color:#666;margin:0 0 10px}
+.ep-hub-latest{border:2px solid #e05a00;border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:5px}
+.ep-hub-badge{font-size:12px;font-weight:900;color:#e05a00}
+.ep-hub-ep{font-size:15px;font-weight:900;color:#111}
+.ep-hub-thread{font-size:14px;font-weight:700;color:#c04a00;text-decoration:none}
+.ep-hub-thread:hover,.ep-hub-plink:hover{text-decoration:underline}
+.ep-hub-read{font-size:13px;color:#2a5ca8;font-weight:700;text-decoration:none}
+.ep-hub-meta{font-size:11px;color:#999;margin-left:6px}
+.ep-hub-h2{font-size:14px;color:#e05a00;border-bottom:2px solid #e05a00;padding-bottom:3px;margin:16px 0 4px}
+.ep-hub-list{list-style:none;margin:0;padding:0}
+.ep-hub-list li{border-bottom:1px solid #f0e0d6;padding:7px 0;font-size:13px}
+.ep-hub-num{font-weight:900;color:#111;margin-right:4px}
+.ep-hub-t{color:#555;margin-right:6px}
+.ep-hub-plink{color:#222;text-decoration:none}
+.ep-hub-jump{margin:6px 0}
+.ep-hub-jump-a{font-size:13px;font-weight:700;color:#e05a00;text-decoration:none}
+.ep-hub-top{margin-bottom:10px;display:flex;flex-direction:column;gap:6px}
+.ep-hub-top-a{display:block;padding:9px 12px;background:#fff;border:2px solid #e05a00;border-radius:8px;color:#c04a00;font-weight:900;font-size:14px;text-decoration:none}
+.ep-hub-top-a:hover{background:#fff6ef}
+body.admin .ep-hub{background:#2a2a2a;border-color:#4a4a4a}
+body.admin .ep-hub-ep,body.admin .ep-hub-num{color:#eee}
+body.admin .ep-hub-plink{color:#ddd}
+body.admin .ep-hub-top-a{background:#2a2a2a}
 .ep-read-box{margin:8px 0;padding:8px 10px;background:#eef4ff;border:1px solid #c8d8f0;border-radius:4px;display:flex;flex-direction:column;gap:4px}
 .ep-read-box a{font-size:13px;color:#2a5ca8;font-weight:700;text-decoration:none}
 .ep-read-box a:hover{text-decoration:underline}
@@ -1008,6 +1033,9 @@ var I18N={
     appear_level_not_ready:"★(活躍レベル)はデータベースの準備がまだのため保存できませんでした。★以外の内容は保存しました。",
     appear_read_official:"📖 マガポケで読む ↗", appear_spoiler_show:"ネタバレを表示（メモ）", appear_note_hidden:"📝 メモあり（ネタバレ・タップで表示）",
     appear_level_prefix:"活躍度：", appear_episode_thread:"💬 この話のスレ",
+    ep_hub_title:"{w} 最新話 感想・ネタバレまとめ", ep_hub_link:"📚 {w} 最新話（第{n}話）感想・ネタバレまとめ →",
+    ep_hub_lead:"{w}の本誌最新話の感想スレと、過去の話数の感想スレをまとめています（最新は第{n}話）。新しい話のスレが立つと自動で追加されます。",
+    ep_hub_latest:"🆕 最新話の感想スレ", ep_hub_past:"過去の話数の感想スレ（新しい順）", ep_hub_empty:"まだ話数の感想スレがありません。",
     ep_read:"📖 第{n}話「{t}」をマガポケで読む ↗",
     appear_source_ph:"出典（任意・例：単行本18巻おまけ／雑誌名・号）",
     appear_volume_ph:"単行本 何巻？（任意・例：18）", appear_volume_unit:"巻",
@@ -1116,6 +1144,9 @@ var I18N={
     appear_level_not_ready:"The ★ level couldn't be saved yet (database not ready). Everything else was saved.",
     appear_read_official:"📖 Read on Magazine Pocket ↗", appear_spoiler_show:"Show spoilers (notes)", appear_note_hidden:"📝 Has a note (spoiler, tap to show)",
     appear_level_prefix:"Role: ", appear_episode_thread:"💬 Thread for this chapter",
+    ep_hub_title:"{w}: latest chapter discussion", ep_hub_link:"📚 {w}: latest chapter (Ch.{n}) discussion →",
+    ep_hub_lead:"Discussion threads for the latest chapter of {w} and past chapters (latest: Ch.{n}). New chapter threads are added automatically.",
+    ep_hub_latest:"🆕 Latest chapter thread", ep_hub_past:"Past chapter threads (newest first)", ep_hub_empty:"No chapter threads yet.",
     ep_read:"📖 Read Ch.{n} \"{t}\" on Magazine Pocket ↗",
     appear_source_ph:"Source (optional, e.g. Vol.18 bonus / magazine issue)",
     appear_volume_ph:"Volume # (optional, e.g. 18)", appear_volume_unit:" vol.",
@@ -1224,6 +1255,9 @@ var I18N={
     appear_level_not_ready:"★(활약 레벨)은 아직 저장할 수 없습니다(데이터베이스 준비 전). 나머지 내용은 저장했습니다.",
     appear_read_official:"📖 마가포케에서 읽기 ↗", appear_spoiler_show:"스포일러 표시 (메모)", appear_note_hidden:"📝 메모 있음 (스포일러·탭하면 표시)",
     appear_level_prefix:"활약도: ", appear_episode_thread:"💬 이 화의 스레드",
+    ep_hub_title:"{w} 최신화 감상·스포일러 모음", ep_hub_link:"📚 {w} 최신화 (제{n}화) 감상 모음 →",
+    ep_hub_lead:"{w} 본지 최신화 감상 스레드와 지난 화의 감상 스레드를 모았습니다 (최신: 제{n}화). 새 화의 스레드가 생기면 자동으로 추가됩니다.",
+    ep_hub_latest:"🆕 최신화 감상 스레드", ep_hub_past:"지난 화 감상 스레드 (최신순)", ep_hub_empty:"아직 화수 감상 스레드가 없습니다.",
     ep_read:"📖 제{n}화 「{t}」 마가포케에서 읽기 ↗",
     appear_source_ph:"출처 (선택・예: 단행본 18권 부록／잡지명・호)",
     appear_volume_ph:"단행본 몇 권? (선택・예: 18)", appear_volume_unit:"권",
@@ -1264,7 +1298,7 @@ var CHARA_ALIASES={
 var TC={"週刊少年ジャンプ":"#cc0000","週刊少年マガジン":"#1a56a0","週刊少年サンデー":"#2e7d32","少年チャンピオン":"#e65100","ジャンプ＋":"#880044","その他漫画":"#555","アニメ":"#6a1a6a","ゲーム":"#1565c0"};
 var KANSO=200;
 var DELREQ_THRESHOLD=3; /* 削除依頼: 依頼者以外の3人が賛成すると削除される */
-var st={thread:null,cat:"すべて",q:"",sort:"new"};
+var st={thread:null,cat:"すべて",q:"",sort:"new",ep:null}; /* ep: 「最新話 感想まとめ」を表示中の作品名 */
 var th=[];
 /* キャラごとの「登場回・活躍回」投稿(キャラタグ名 → {loading,list}) */
 var appearanceCache={};
@@ -2120,27 +2154,36 @@ function renderCats(){
 }
 function renderBc(){
   var bc=document.getElementById("bc");
+  if(!st.thread&&st.ep){
+    bc.style.display="block";
+    document.getElementById("bc-in").innerHTML='<a onclick="A.top()">TOP</a> &raquo; <span>'+esc(t("ep_hub_title").replace("{w}",st.ep))+'</span>';
+    return;
+  }
   if(!st.thread){bc.style.display="none";return;}
   bc.style.display="block";
   document.getElementById("bc-in").innerHTML='<a onclick="A.top()">TOP</a> &raquo; <span>'+esc(st.thread.title)+'</span>';
 }
-function updateTitle(){document.title=st.thread?st.thread.title+" - キャラ萌え速報":"キャラ萌え速報";}
+function updateTitle(){
+  if(st.thread){ document.title=st.thread.title+" - キャラ萌え速報"; return; }
+  if(st.ep){ var ex=workEpisodeThreads(st.ep); document.title=st.ep+" 最新話 感想・ネタバレまとめ"+(ex.length?"【第"+ex[0].n+"話】":"")+"｜キャラ萌え速報"; return; }
+  document.title="キャラ萌え速報";
+}
 function render(){
   renderCats();renderBc();updateTitle();
   var main=document.getElementById("main");
   if(loading){main.innerHTML='<div class="empty">'+t("loading")+'</div>';updateWatermark();return;}
   ensureTopItems();
-  main.innerHTML=st.thread?renderThread():renderList();
+  main.innerHTML=st.thread?renderThread():(st.ep?renderEpisodeHub(st.ep):renderList());
   fillAdsense();
   fillAppearanceThumbs();
   updateWatermark();
   setTimeout(updateWatermark,60);
 }
-function doSearch(){var inp=document.getElementById("sq");if(inp){st.q=inp.value.trim();updateHash();render();}}
-function clearSearch(){st.q="";var inp=document.getElementById("sq");if(inp)inp.value="";updateHash();render();}
+function doSearch(){var inp=document.getElementById("sq");if(inp){st.ep=null;st.q=inp.value.trim();updateHash();render();}}
+function clearSearch(){st.ep=null;st.q="";var inp=document.getElementById("sq");if(inp)inp.value="";updateHash();render();}
 function searchKey(e){if(e.key==="Enter")doSearch();}
 function searchByTag(tag){
-  st.thread=null;st.cat="すべて";st.q=tag;updateHash();render();
+  st.thread=null;st.ep=null;st.cat="すべて";st.q=tag;updateHash();render();
   setTimeout(function(){var inp=document.getElementById("sq");if(inp) inp.value=tag;window.scrollTo(0,0);},50);
 }
 
@@ -2491,6 +2534,13 @@ async function openAppearanceProduct(charaTag,volume){
   }
 }
 
+/* トップの「📚 ブルーロック 最新話 感想まとめ」(話数スレがある作品ごと。今表示中のタブの作品だけ) */
+function topEpisodeHubLinks(){
+  var works={};
+  viewThreads().forEach(function(t2){ if(!t2.cautionReason&&threadEpisodeNum(t2)) works[t2.workTag]=true; });
+  var links=Object.keys(works).map(function(w){ return episodeHubLink(w,"ep-hub-top-a"); }).join("");
+  return links?'<div class="ep-hub-top">'+links+'</div>':"";
+}
 function heroBanner(){
   var r=calcRanks();
   var hero=(r.charaRank&&r.charaRank[0])?r.charaRank[0]:((r.workRank&&r.workRank[0])?r.workRank[0]:null);
@@ -2545,7 +2595,7 @@ function renderList(){
     sortBtns='<div id="sort-bar">'+sortBtnHtml.join("")+'</div>';
   }
   var top='';
-  if(!st.q&&viewThreads().length){ top+=heroBanner(); }
+  if(!st.q&&viewThreads().length){ top+=topEpisodeHubLinks(); top+=heroBanner(); }
   top+='<div id="search-bar"><input id="sq" type="text" autocomplete="off" placeholder="'+esc(t("search_ph"))+'" onkeydown="A.searchKey(event)" oninput="A.showSuggest(\'sq\',\'sq-suggest\')"><button onclick="A.doSearch()">🔍</button>'+(st.q?'<span class="search-clear" onclick="A.clearSearch()">✕</span>':"")+'<div id="sq-suggest" class="suggest-list"></div></div>';
   top+=sortBtns;
   if(isCharaView){ top+=renderAppearanceBox(st.q); }
@@ -2880,6 +2930,59 @@ function findThreadForAppearance(label,charaTag){
   if(!m) return null;
   var work=charaWork(charaTag);
   return findEpisodeThread(work,Number(m[1]),episodePart(label));
+}
+/* ===== 「〇〇 最新話 感想・ネタバレまとめ」(/ep/作品名) =====
+   その作品の話数スレを、新しい話から順に {t2,n,part} で返す(後編→前編、同じ話は新しいスレが先) */
+var EP_PART_ORDER={"後編":3,"中編":2,"前編":1,"":0};
+function workEpisodeThreads(work){
+  var out=[];
+  for(var i=0;i<th.length;i++){
+    var t2=th[i];
+    if(t2.cautionReason||t2.workTag!==work) continue;
+    var n=threadEpisodeNum(t2);
+    if(n) out.push({t2:t2,n:n,part:episodePart(t2.title)});
+  }
+  return out.sort(function(a,b){ return b.n-a.n||EP_PART_ORDER[b.part]-EP_PART_ORDER[a.part]||b.t2.id-a.t2.id; });
+}
+function openEpisodeHub(work){
+  st.thread=null;st.q="";st.cat="すべて";st.ep=work;selectedPosts={};
+  updateHash();render();resetPollBase();window.scrollTo(0,0);
+}
+function episodeHubLink(work,cls){
+  var ex=workEpisodeThreads(work);
+  if(!ex.length) return "";
+  return '<a class="'+cls+'" href="/ep/'+encodeURIComponent(work)+'" onclick="event.preventDefault();A.openEpisodeHub(this.dataset.w)" data-w="'+esc(work)+'">'+
+    esc(t("ep_hub_link").replace("{w}",work).replace("{n}",ex[0].n))+'</a>';
+}
+/* マガポケの話数データから、その話(前編/後編も見分ける)を探す */
+function episodeDataFor(work,n,part){
+  if(!episodeData||episodeData.work!==work) return null;
+  var hits=episodeData.episodes.filter(function(ep){return ep.n===n;});
+  if(part&&hits.length>1) hits=hits.filter(function(ep){return episodePart(ep.t)===part;});
+  return hits[0]||null;
+}
+function renderEpisodeHub(work){
+  loadEpisodes();
+  var ex=workEpisodeThreads(work);
+  var html='<div class="ep-hub"><h1 class="ep-hub-h1">'+esc(t("ep_hub_title").replace("{w}",work))+'</h1>';
+  if(!ex.length){ return html+'<div class="empty">'+t("ep_hub_empty")+'</div></div>'; }
+  var lbl=function(x){ return "第"+x.n+"話"+(x.part?"（"+x.part+"）":""); };
+  var thrLink=function(x,cls){ return '<a class="'+cls+'" href="/t/'+esc(x.t2.id)+'" onclick="event.preventDefault();A.openT(this.dataset.tid)" data-tid="'+esc(x.t2.id)+'">'+esc(x.t2.title)+'</a>'; };
+  var latest=ex[0], lep=episodeDataFor(work,latest.n,latest.part);
+  html+='<p class="ep-hub-lead">'+esc(t("ep_hub_lead").replace("{w}",work).replace("{n}",latest.n))+'</p>'+
+    '<div class="ep-hub-latest"><div class="ep-hub-badge">'+t("ep_hub_latest")+'</div>'+
+    '<div class="ep-hub-ep">'+esc(lbl(latest))+(lep?"「"+esc(lep.t)+"」":"")+'</div>'+
+    thrLink(latest,"ep-hub-thread")+'<span class="ep-hub-meta">'+latest.t2.posts.length+t("res_unit")+'</span>'+
+    (lep?'<a class="ep-hub-read" href="'+esc(episodeUrl(lep))+'" target="_blank" rel="noopener">'+esc(t("ep_read").replace("{n}",lep.n).replace("{t}",lep.t))+'</a>':"")+
+    '</div>';
+  if(ex.length>1){
+    html+='<h2 class="ep-hub-h2">'+t("ep_hub_past")+'</h2><ul class="ep-hub-list">'+ex.slice(1).map(function(x){
+      var e=episodeDataFor(work,x.n,x.part);
+      return '<li><span class="ep-hub-num">'+esc(lbl(x))+'</span>'+(e?'<span class="ep-hub-t">「'+esc(e.t)+'」</span>':"")+
+        thrLink(x,"ep-hub-plink")+'<span class="ep-hub-meta">'+x.t2.posts.length+t("res_unit")+'</span></li>';
+    }).join("")+'</ul>';
+  }
+  return html+'</div>';
 }
 /* スレの上に出す「📖 第N話「タイトル」をマガポケで読む」 */
 function episodeReadBox(t2){
@@ -3421,6 +3524,7 @@ function renderThread(){
     (adminMode?'<br><button id="bulk-del-btn" class="kanso-op-btn" style="border-color:#c00;color:#c00;display:'+(Object.keys(selectedPosts).length>0?"inline-block":"none")+'" onclick="A.bulkDeletePosts()">選択した'+Object.keys(selectedPosts).length+'件を削除</button>':"")+
     '</div>'+
     episodeReadBox(t2)+
+    (threadEpisodeNum(t2)?'<div class="ep-hub-jump">'+episodeHubLink(t2.workTag,"ep-hub-jump-a")+'</div>':"")+
     renderPollBox(t2)+
     '<div id="posts-wrap">'+posts+'</div>'+
     (ADSENSE_SLOT_THREAD?adsenseHtml(ADSENSE_SLOT_THREAD):autoAdSlot(t2,"autoad_mid_"+t2.id))+
@@ -3555,6 +3659,7 @@ var skipNextHashChange=false;
 function updateHash(){
   var newHash="";
   if(st.thread) newHash="#t="+st.thread.id;
+  else if(st.ep) newHash="#ep="+encodeURIComponent(st.ep); /* /ep/作品名 のクローラー向けページと対応させる */
   else if(isCharaTag(st.q)) newHash="#c="+encodeURIComponent(st.q); /* /c/名前 のクローラー向けページと対応させる */
   if(location.hash===newHash) return;
   skipNextHashChange=true;
@@ -3562,6 +3667,13 @@ function updateHash(){
   else{history.pushState("",document.title,location.pathname+location.search);}
 }
 function applyHash(){
+  var em=location.hash.match(/^#ep=(.+)$/);
+  if(em){
+    st.thread=null;st.q="";st.cat="すべて";st.ep=decodeURIComponent(em[1]);
+    render();resetPollBase();window.scrollTo(0,0);
+    return;
+  }
+  st.ep=null;
   var m=location.hash.match(/^#t=(\d+)$/);
   if(m){
     var id=Number(m[1]);
@@ -3585,8 +3697,8 @@ window.addEventListener("hashchange",function(){
   applyHash();
 });
 
-function top(){st.thread=null;st.q="";st.cat="すべて"; selectedPosts={}; var fw=document.getElementById("fwrap"); if(fw)fw.style.display="none"; updateHash(); render(); resetPollBase(); window.scrollTo(0,0);}
-function cat(c){st.cat=c;st.thread=null;st.q=""; updateHash(); render(); resetPollBase(); window.scrollTo(0,0);}
+function top(){st.thread=null;st.ep=null;st.q="";st.cat="すべて"; selectedPosts={}; var fw=document.getElementById("fwrap"); if(fw)fw.style.display="none"; updateHash(); render(); resetPollBase(); window.scrollTo(0,0);}
+function cat(c){st.cat=c;st.thread=null;st.ep=null;st.q=""; updateHash(); render(); resetPollBase(); window.scrollTo(0,0);}
 function openT(id){
   selectedPosts={};
   for(var i=0;i<th.length;i++){if(String(th[i].id)===String(id)){st.thread=th[i]; updateHash(); render(); resetPollBase(); window.scrollTo(0,0); return;}}
@@ -3938,7 +4050,7 @@ function boot(){
 }
 boot();
 
-return{top:top,cat:cat,openT:openT,loadNew:loadNew,toggleForm:toggleForm,submit:submit,reply:reply,
+return{top:top,cat:cat,openT:openT,openEpisodeHub:openEpisodeHub,loadNew:loadNew,toggleForm:toggleForm,submit:submit,reply:reply,
   togglePollForm:togglePollForm,addPollOptionField:addPollOptionField,votePollOption:votePollOption,
   doLike:doLike,toggleMedal:toggleMedal,doKanso:doKanso,deleteThread:deleteThread,deletePost:deletePost,editPost:editPost,
   toggleSelectPost:toggleSelectPost,bulkDeletePosts:bulkDeletePosts,

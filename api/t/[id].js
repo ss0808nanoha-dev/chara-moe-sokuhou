@@ -25,6 +25,8 @@ function esc(s) {
   }[c]));
 }
 
+const { threadEpisodeNum, hubPath } = require("../_lib/episode-threads");
+
 async function fetchThread(id) {
   const res = await fetch(
     `${SUPABASE_URL}/rest/v1/threads?id=eq.${id}&select=id,title,work_tag,chara_tag,cat,caution_reason`,
@@ -89,6 +91,8 @@ module.exports = async function handler(req, res) {
     const tagParts = [];
     if (thread.work_tag) tagParts.push(esc(thread.work_tag));
     if (thread.chara_tag) tagParts.push(`<a href="${charaHref}">${esc(thread.chara_tag)}</a>`);
+    // 話数ごとの感想スレ(作品タグ＋「N話」)なら、その作品の「最新話 感想まとめ」ページへリンク
+    const hubHref = threadEpisodeNum(thread) ? hubPath(thread.work_tag) : "";
     const tagsHtml = tagParts.length ? `<div class="tags">${tagParts.join(" ")}</div>` : "";
 
     const postsHtml = posts
@@ -127,6 +131,7 @@ h1{font-size:19px;color:#c04a00;margin-bottom:4px}
 <body>
 <h1>${esc(thread.title)}</h1>
 ${tagsHtml}
+${hubHref ? `<p><a class="back" href="${hubHref}">${esc(thread.work_tag)} 最新話 感想・ネタバレまとめ →</a></p>` : ""}
 <div class="posts">${postsHtml}</div>
 ${charaHref ? `<a class="back" href="${charaHref}">${esc(thread.chara_tag)}の登場回・活躍回まとめ →</a><br>` : ""}
 <a class="back" href="/">← キャラ萌え速報 トップへ</a>

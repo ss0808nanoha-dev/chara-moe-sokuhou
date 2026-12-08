@@ -7,6 +7,8 @@
 //   トップ  … サイト全体で一番新しい日時
 // ただし FLOOR より古い日時は FLOOR にそろえる(この日以降に作り直したページを Google に再取得してもらうため)
 
+const { threadEpisodeNum, hubPath } = require("./_lib/episode-threads");
+
 const SUPABASE_URL = "https://xflcbgsonmvvzbefbreq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_in8cVtZwe3SbE0l6Y3Jf2Q_awVX6mJY";
 const SITE_URL = "https://chara-moe-sokuhou.com";
@@ -39,7 +41,7 @@ const xmlEsc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").rep
 const urlTag = (loc, t) => `  <url><loc>${xmlEsc(loc)}</loc><lastmod>${lastmod(t)}</lastmod></url>`;
 
 module.exports = async function handler(req, res) {
-  const threads = await sbGet(`threads?caution_reason=is.null&select=id,chara_tag,created_at&order=id.desc`);
+  const threads = await sbGet(`threads?caution_reason=is.null&select=id,title,work_tag,chara_tag,created_at&order=id.desc`);
 
   // スレごとの最後の書き込み日時
   const threadLast = {};
@@ -70,6 +72,13 @@ module.exports = async function handler(req, res) {
     return urlTag(`${SITE_URL}/t/${t.id}`, last);
   });
 
+  // 作品ごとの「最新話 感想まとめ」(/ep/作品名)。その作品の話数スレの最後の書き込みを更新日時にする
+  const hubLast = {};
+  threads.forEach((t) => {
+    if (threadEpisodeNum(t)) hubLast[t.work_tag] = later(hubLast[t.work_tag], later(threadLast[t.id], t.created_at));
+  });
+  const hubUrls = Object.keys(hubLast).map((w) => urlTag(`${SITE_URL}${hubPath(w)}`, hubLast[w]));
+
   const charaNames = Array.from(
     new Set([...threads.map((t) => t.chara_tag), ...Object.keys(appearLast)].filter(Boolean))
   );
@@ -82,6 +91,7 @@ module.exports = async function handler(req, res) {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urlTag(`${SITE_URL}/`, siteLast)}
+${hubUrls.join("\n")}
 ${threadUrls.join("\n")}
 ${charaUrls.join("\n")}
 </urlset>`;

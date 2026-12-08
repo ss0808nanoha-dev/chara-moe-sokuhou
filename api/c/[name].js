@@ -8,6 +8,8 @@
 // - 人間のブラウザ: 即座にサーバー側で #c=キャラ名 のハッシュ付きURLへリダイレクト
 //   →見た目は今まで通りの本物のサイトそのまま(検索結果フィルタ)
 
+const { episodeThreads, threadForLabel, hubPath } = require("../_lib/episode-threads");
+
 const SUPABASE_URL = "https://xflcbgsonmvvzbefbreq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_in8cVtZwe3SbE0l6Y3Jf2Q_awVX6mJY";
 const SITE_URL = "https://chara-moe-sokuhou.com";
@@ -178,6 +180,14 @@ module.exports = async function handler(req, res) {
       ? `${workOf}${fullDisplay}の登場回・活躍回まとめ。ファン投票ランキング：${rankedAppearances.slice(0, 3).map((a) => a.label).join("、")}など。匿名掲示板「キャラ萌え速報」の語りスレも。`
       : `${workOf}${fullDisplay}の関連スレッド・感想掲示板。${threadList.slice(0, 3).map((t) => t.title).join("、")}など。`;
 
+    // 登場回「157話　カイザー」→ その話の感想スレ(作品タグ付き＋タイトルに「157話」)へのリンク。
+    // キャラ名タグの付いたスレが無いキャラ(千切など)でも、ここからスレへたどれるようにする
+    const workThreads = work
+      ? await sbGet(`threads?work_tag=eq.${encodeURIComponent(work)}&caution_reason=is.null&select=id,title,work_tag&order=id.desc&limit=1000`)
+      : [];
+    const workEps = episodeThreads(Array.isArray(workThreads) ? workThreads : []);
+    const epThreadOf = (a) => ((a.media_type || "manga") === "manga" ? threadForLabel(workEps, a.label) : null);
+
     const mediaTag = (a) => {
       if (a.media_type === "anime") return "📺アニメ";
       if (a.media_type === "manga") return `📖漫画${a.volume ? ` ${a.volume}巻` : ""}`;
@@ -192,7 +202,7 @@ module.exports = async function handler(req, res) {
 <ol class="appear-list">${rankedAppearances
           .map(
             (a) => `
-  <li>${mediaTag(a) ? `<span class="media">${esc(mediaTag(a))}</span> ` : ""}<span class="label">${esc(a.label)}</span>${levelTag(a) ? ` <span class="level" title="${esc(LEVEL_TITLES[a.level])}">${levelTag(a)}</span>` : ""}${a.note ? `<span class="note"> - ${esc(a.note)}</span>` : ""}<span class="votes">(${a.votes}票)</span></li>`
+  <li>${mediaTag(a) ? `<span class="media">${esc(mediaTag(a))}</span> ` : ""}<span class="label">${esc(a.label)}</span>${levelTag(a) ? ` <span class="level" title="${esc(LEVEL_TITLES[a.level])}">${levelTag(a)}</span>` : ""}${a.note ? `<span class="note"> - ${esc(a.note)}</span>` : ""}<span class="votes">(${a.votes}票)</span>${epThreadOf(a) ? ` <a class="ep-thread" href="/t/${epThreadOf(a).id}">この話の感想スレ</a>` : ""}</li>`
           )
           .join("")}
 </ol>`
@@ -230,6 +240,7 @@ h2{font-size:15px;color:#e05a00;margin-top:24px;border-bottom:2px solid #e05a00;
 .appear-list .media{font-size:11px;background:#fff0e0;color:#c04a00;border-radius:999px;padding:1px 7px;margin-right:2px}
 .appear-list .level{color:#e0a000;font-size:12px;margin-left:2px}
 .appear-list .votes{color:#c04a00;font-size:12px;margin-left:4px}
+.appear-list .ep-thread{font-size:12px;color:#2a5ca8;margin-left:6px}
 .thread-list{list-style:none;padding:0}
 .thread-list li{border-bottom:1px solid #ecd2c2;padding:8px 0}
 .thread-list a{color:#222;text-decoration:none;font-size:14px}
@@ -241,6 +252,7 @@ h2{font-size:15px;color:#e05a00;margin-top:24px;border-bottom:2px solid #e05a00;
 <p class="lead">${esc(leadText)}</p>
 ${appearancesHtml}
 ${threadsHtml}
+${workEps.length ? `<p><a class="back" href="${hubPath(work)}">${esc(work)} 最新話 感想・ネタバレまとめ →</a></p>` : ""}
 <a class="back" href="/">← キャラ萌え速報 トップへ</a>
 </body>
 </html>`;
