@@ -1000,10 +1000,10 @@ var I18N={
     appear_sort_rank:"🏆 ランキング順", appear_sort_num:"🔢 数値順",
     appear_more:"▽ もっと見る（他に{n}件）", appear_less:"▲ 閉じる",
     appear_media_anime:"アニメ", appear_media_manga:"漫画", appear_media_other:"その他",
-    appear_level_lbl:"活躍", appear_level_none:"なし",
-    appear_level_help:"★1 セリフが細々とある程度／★2 セリフもコマもある／★3 過去編・ゴール・ゴールの解説・覚醒など／なし セリフがなく写っているだけ",
+    appear_level_lbl:"活躍", appear_level_none:"セリフなし",
+    appear_level_help:"★1 セリフが細々とある程度／★2 セリフもコマもある／★3 過去編・ゴール・ゴールの解説・覚醒など／セリフなし 写っているだけ（どれも選ばなければ未設定）",
     appear_level_t1:"★1：セリフが細々とある程度", appear_level_t2:"★2：セリフもコマもある", appear_level_t3:"★3：過去編・ゴール・ゴールの解説・覚醒など",
-    appear_edit_level_prompt:"活躍レベルを数字で入力してください\n0＝なし（写っているだけ）\n1＝★1 セリフが細々とある程度\n2＝★2 セリフもコマもある\n3＝★3 過去編・ゴール・ゴールの解説・覚醒など",
+    appear_edit_level_prompt:"活躍レベルを数字で入力してください\n空欄＝未設定\n0＝セリフなし（写っているだけ）\n1＝★1 セリフが細々とある程度\n2＝★2 セリフもコマもある\n3＝★3 過去編・ゴール・ゴールの解説・覚醒など",
     appear_edit_level_err:"活躍レベルは 0〜3 の数字で入力してください。",
     appear_level_not_ready:"★(活躍レベル)はデータベースの準備がまだのため保存できませんでした。★以外の内容は保存しました。",
     appear_read_official:"📖 マガポケで読む ↗", appear_spoiler_show:"ネタバレを表示（メモ）", appear_note_hidden:"📝 メモあり（ネタバレ・タップで表示）",
@@ -1108,10 +1108,10 @@ var I18N={
     appear_sort_rank:"🏆 Top ranked", appear_sort_num:"🔢 By number",
     appear_more:"▽ Show more ({n} more)", appear_less:"▲ Show less",
     appear_media_anime:"Anime", appear_media_manga:"Manga", appear_media_other:"Other",
-    appear_level_lbl:"Role", appear_level_none:"None",
-    appear_level_help:"★1 a few lines / ★2 lines and panels / ★3 backstory, goal, goal breakdown, awakening, etc. / None: only appears in the background",
+    appear_level_lbl:"Role", appear_level_none:"No lines",
+    appear_level_help:"★1 a few lines / ★2 lines and panels / ★3 backstory, goal, goal breakdown, awakening, etc. / No lines: only appears (leave all unselected if unsure)",
     appear_level_t1:"★1: a few lines", appear_level_t2:"★2: lines and panels", appear_level_t3:"★3: backstory, goal, goal breakdown, awakening, etc.",
-    appear_edit_level_prompt:"Enter the role level as a number\n0 = none (only appears)\n1 = ★1 a few lines\n2 = ★2 lines and panels\n3 = ★3 backstory, goal, awakening, etc.",
+    appear_edit_level_prompt:"Enter the role level as a number\nblank = not set\n0 = no lines (only appears)\n1 = ★1 a few lines\n2 = ★2 lines and panels\n3 = ★3 backstory, goal, awakening, etc.",
     appear_edit_level_err:"Please enter a number from 0 to 3.",
     appear_level_not_ready:"The ★ level couldn't be saved yet (database not ready). Everything else was saved.",
     appear_read_official:"📖 Read on Magazine Pocket ↗", appear_spoiler_show:"Show spoilers (notes)", appear_note_hidden:"📝 Has a note (spoiler, tap to show)",
@@ -1216,10 +1216,10 @@ var I18N={
     appear_sort_rank:"🏆 랭킹순", appear_sort_num:"🔢 숫자순",
     appear_more:"▽ 더 보기 (그 외 {n}개)", appear_less:"▲ 접기",
     appear_media_anime:"애니", appear_media_manga:"만화", appear_media_other:"기타",
-    appear_level_lbl:"활약", appear_level_none:"없음",
-    appear_level_help:"★1 대사가 조금 / ★2 대사와 컷이 있음 / ★3 과거편·골·골 해설·각성 등 / 없음: 대사 없이 나오기만 함",
+    appear_level_lbl:"활약", appear_level_none:"대사 없음",
+    appear_level_help:"★1 대사가 조금 / ★2 대사와 컷이 있음 / ★3 과거편·골·골 해설·각성 등 / 대사 없음: 나오기만 함 (모르면 선택하지 않음)",
     appear_level_t1:"★1: 대사가 조금", appear_level_t2:"★2: 대사와 컷이 있음", appear_level_t3:"★3: 과거편·골·골 해설·각성 등",
-    appear_edit_level_prompt:"활약 레벨을 숫자로 입력하세요\n0 = 없음\n1 = ★1 대사가 조금\n2 = ★2 대사와 컷이 있음\n3 = ★3 과거편·골·각성 등",
+    appear_edit_level_prompt:"활약 레벨을 숫자로 입력하세요\n공란 = 미설정\n0 = 대사 없음\n1 = ★1 대사가 조금\n2 = ★2 대사와 컷이 있음\n3 = ★3 과거편·골·각성 등",
     appear_edit_level_err:"0~3 사이의 숫자로 입력하세요.",
     appear_level_not_ready:"★(활약 레벨)은 아직 저장할 수 없습니다(데이터베이스 준비 전). 나머지 내용은 저장했습니다.",
     appear_read_official:"📖 마가포케에서 읽기 ↗", appear_spoiler_show:"스포일러 표시 (메모)", appear_note_hidden:"📝 메모 있음 (스포일러·탭하면 표시)",
@@ -1273,7 +1273,7 @@ var deleteReqFormOpenFor=null;
 var appearanceCollapsed=false;   /* 登場回ボックス自体を▽/▲で畳めるようにする */
 var appearanceListExpanded=false;/* キャラ検索直後はスレ一覧が隠れないよう1件だけ表示(もっと見るで展開) */
 var appearanceSortMode="num";    /* "rank"=投票ランキング順, "num"=ラベル中の数値順(デフォルト) */
-var appearanceFormLevel=null;    /* 投稿フォームで選択中の活躍レベル(1〜3、null=星なし) */
+var appearanceFormLevel=null;    /* 投稿フォームで選択中の活躍レベル(0=セリフなし、1〜3=★、null=未設定) */
 var appearanceSpoilerOn=lsGet("kmh_appear_spoiler")==="1"; /* メモ(ネタバレ)を表示するか。端末に保存 */
 var appearanceFormMedia=null;    /* 投稿フォームで選択中の媒体("anime"|"manga"|null) */
 var appearanceMediaFilter="all"; /* 一覧の絞り込み("all"|"anime"|"manga")。未設定の投稿は"manga"扱いにする */
@@ -2639,7 +2639,7 @@ function renderAppearanceBox(charaTag){
       ((appearanceFormMedia==="manga"||appearanceFormMedia==="other")?'<div id="appear-volume-wrap"><input type="text" id="appear-volume-inp" maxlength="40" placeholder="'+esc(t(appearanceFormMedia==="other"?"appear_source_ph":"appear_volume_ph"))+'"></div>':"")+
       '<div class="appear-level-select"><span class="appear-level-lbl">'+t("appear_level_lbl")+'</span>'+
       [0,1,2,3].map(function(l){
-        return '<button type="button" class="appear-level-btn'+((appearanceFormLevel||0)===l?" on":"")+'" data-level="'+l+'" onclick="A.setAppearanceFormLevel(this.dataset.level)">'+(l?"★"+l:t("appear_level_none"))+'</button>';
+        return '<button type="button" class="appear-level-btn'+(appearanceFormLevel===l?" on":"")+'" data-level="'+l+'" onclick="A.setAppearanceFormLevel(this.dataset.level)">'+(l?"★"+l:t("appear_level_none"))+'</button>';
       }).join("")+
       '</div>'+
       '<div class="appear-level-help">'+t("appear_level_help")+'</div>'+
@@ -2696,7 +2696,8 @@ function renderAppearanceBox(charaTag){
         '<span class="appear-rank">'+(i+1)+'</span>'+
         '<div class="appear-body"><span class="appear-label-row">'+mediaBadge+
         '<span class="appear-label">'+esc(a.label)+'</span>'+
-        (a.level?'<span class="appear-level" title="'+esc(t("appear_level_t"+a.level))+'">'+t("appear_level_prefix")+'<b>'+"★".repeat(a.level)+'</b></span>':"")+
+        (a.level?'<span class="appear-level" title="'+esc(t("appear_level_t"+a.level))+'">'+t("appear_level_prefix")+'<b>'+"★".repeat(a.level)+'</b></span>':
+          (a.level===0?'<span class="appear-level">'+t("appear_level_prefix")+t("appear_level_none")+'</span>':""))+
         '</span>'+
         /* メモはネタバレを含むので、「ネタバレを表示」がオンのときだけ中身を出す */
         /* 全体の「ネタバレを表示」がオフでも、1話ずつタップで開ける(開いたメモはもう一度タップで閉じる) */
@@ -2802,7 +2803,7 @@ async function loadAppearances(charaTag){
       delReqByAppearance[r.appearance_id]={id:r.id,reason:r.reason,uid:r.uid,voteCount:delVoteCount[r.id]||0,votedByMe:!!delVotedMine[r.id]};
     });
     var list=rows.map(function(r){
-      return{id:r.id,label:r.label,note:r.note,uid:r.uid,mediaType:r.media_type||null,volume:r.volume||null,level:r.level||null,voteCount:voteCount[r.id]||0,votedByMe:!!votedMine[r.id],delReq:delReqByAppearance[r.id]||null};
+      return{id:r.id,label:r.label,note:r.note,uid:r.uid,mediaType:r.media_type||null,volume:r.volume||null,level:(r.level==null?null:r.level),voteCount:voteCount[r.id]||0,votedByMe:!!votedMine[r.id],delReq:delReqByAppearance[r.id]||null};
     });
     list.sort(function(a,b){return b.voteCount-a.voteCount||a.id-b.id;});
     appearanceCache[charaTag]={loading:false,list:list};
@@ -2992,13 +2993,15 @@ function setAppearanceFormMedia(media){
     volWrap.remove();
   }
 }
-/* 投稿フォームの活躍レベル(なし/★1〜★3)。入力中の内容が消えないよう、全体の再描画はしない */
+/* 投稿フォームの活躍レベル(セリフなし=0 / ★1〜★3。何も選ばない=null=未設定)。
+   選択中のボタンをもう一度押すと未設定に戻る。入力中の内容が消えないよう、全体の再描画はしない */
 function setAppearanceFormLevel(level){
   var l=Number(level)||0;
-  appearanceFormLevel=(l>=1&&l<=3)?l:null;
+  l=(l>=0&&l<=3)?l:null;
+  appearanceFormLevel=(appearanceFormLevel===l)?null:l;
   var btns=document.querySelectorAll(".appear-level-btn");
   for(var i=0;i<btns.length;i++){
-    if(Number(btns[i].dataset.level)===(appearanceFormLevel||0)) btns[i].classList.add("on");
+    if(Number(btns[i].dataset.level)===appearanceFormLevel) btns[i].classList.add("on");
     else btns[i].classList.remove("on");
   }
 }
@@ -3017,6 +3020,10 @@ function setAppearanceSpoiler(on){
 function isMissingLevelColumn(err){
   return !!err&&(err.code==="PGRST204"||err.code==="42703")&&/level/.test(err.message||"");
 }
+/* 「セリフなし(0)」をまだ受け付けない(0を許すSQLが未実行)ときのエラーかどうか */
+function isLevelZeroRejected(err){
+  return !!err&&err.code==="23514"&&/level/.test(err.message||"");
+}
 async function submitAppearance(charaTag){
   var labelInp=document.getElementById("appear-label-inp");
   var noteInp=document.getElementById("appear-note-inp");
@@ -3033,10 +3040,14 @@ async function submitAppearance(charaTag){
     var level=appearanceFormLevel;
     var payload={chara_tag:charaTag,label:label,note:note||null,uid:myIp,edit_password:pass||null,media_type:media,volume:volume||null};
     var selCols="id,chara_tag,label,note,uid,media_type,volume";
-    if(level){ payload.level=level; selCols+=",level"; }
+    if(level!==null){ payload.level=level; selCols+=",level"; }
     var res=await sb.from("chara_appearances").insert(payload).select(selCols).single();
+    if(res.error&&level===0&&isLevelZeroRejected(res.error)){
+      payload.level=null;
+      res=await sb.from("chara_appearances").insert(payload).select(selCols).single();
+    }
     var levelLost=false;
-    if(res.error&&level&&isMissingLevelColumn(res.error)){
+    if(res.error&&level!==null&&isMissingLevelColumn(res.error)){
       /* level列がまだ無い環境では、★だけ外して登録する */
       delete payload.level;
       res=await sb.from("chara_appearances").insert(payload).select("id,chara_tag,label,note,uid,media_type,volume").single();
@@ -3046,7 +3057,7 @@ async function submitAppearance(charaTag){
     var row=res.data;
     var cache=appearanceCache[charaTag]||{loading:false,list:[]};
     cache.loading=false;
-    cache.list.push({id:row.id,label:row.label,note:row.note,uid:row.uid,mediaType:row.media_type,volume:row.volume,level:row.level||null,voteCount:0,votedByMe:false});
+    cache.list.push({id:row.id,label:row.label,note:row.note,uid:row.uid,mediaType:row.media_type,volume:row.volume,level:(row.level==null?null:row.level),voteCount:0,votedByMe:false});
     cache.list.sort(function(a,b){return b.voteCount-a.voteCount||a.id-b.id;});
     appearanceCache[charaTag]=cache;
     if(pass) addVerifiedAppearance(row.id); /* この端末では合言葉を入れ直さなくても編集できるようにしておく */
@@ -3180,20 +3191,25 @@ async function editAppearance(id,charaTag){
     if(volIn===null) return;
     newVolume=volIn.trim().slice(0,40)||null;
   }
-  var levelIn=prompt(t("appear_edit_level_prompt"),String(item.level||0));
+  var levelIn=prompt(t("appear_edit_level_prompt"),item.level==null?"":String(item.level));
   if(levelIn===null) return;
   /* 全角数字・「★★」のような入力も受け付ける */
   levelIn=levelIn.trim().replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);});
   var newLevel;
-  if(levelIn===""||levelIn==="0"||levelIn==="なし") newLevel=null;
+  if(levelIn==="") newLevel=null;
+  else if(levelIn==="0"||levelIn==="なし"||levelIn==="セリフなし") newLevel=0;
   else if(/^[123]$/.test(levelIn)) newLevel=Number(levelIn);
   else if(/^★{1,3}$/.test(levelIn)) newLevel=levelIn.length;
   else { alert(t("appear_edit_level_err")); return; }
   try{
     var upd={label:newLabel,note:newNote||null,media_type:newMedia,volume:newVolume};
-    var levelChanged=newLevel!==(item.level||null);
+    var levelChanged=newLevel!==(item.level==null?null:item.level);
     if(levelChanged) upd.level=newLevel;
     var res=await sb.from("chara_appearances").update(upd).eq("id",id);
+    if(res.error&&newLevel===0&&isLevelZeroRejected(res.error)){
+      upd.level=null; newLevel=null;
+      res=await sb.from("chara_appearances").update(upd).eq("id",id);
+    }
     var levelLost=false;
     if(res.error&&levelChanged&&isMissingLevelColumn(res.error)){
       delete upd.level;

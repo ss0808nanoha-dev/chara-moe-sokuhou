@@ -70,7 +70,7 @@ input:focus{outline:none;border-color:#e05a00;box-shadow:0 0 0 2px rgba(224,90,0
   <datalist id="episode-list"></datalist>
 
   <div class="section-title">この回に登場したキャラ</div>
-  <div class="level-guide">活躍：★1 セリフが細々とある程度／★2 セリフもコマもある／★3 過去編・ゴール・ゴールの解説・覚醒など／なし セリフがなく写っているだけ</div>
+  <div class="level-guide">活躍：★1 セリフが細々とある程度／★2 セリフもコマもある／★3 過去編・ゴール・ゴールの解説・覚醒など／セリフなし 写っているだけ</div>
   <div id="chara-blocks"></div>
   <datalist id="chara-list"></datalist>
   <button type="button" class="add-chara-btn" onclick="addCharaBlock(true)">＋ キャラクターを追加する</button>
@@ -119,7 +119,7 @@ function renumberBlocks(){
     blocks[i].querySelector(".chara-del").style.display=blocks.length>1?"":"none";
   }
 }
-/* キャラごとの活躍レベル(0=なし、1〜3=★)。選択中のボタンを .on にして、ブロックに覚えておく */
+/* キャラごとの活躍レベル(0=セリフなし、1〜3=★)。選択中のボタンを .on にして、ブロックに覚えておく */
 function setBlockLevel(btn,level){
   var block=btn.closest?btn.closest(".chara-block"):btn;
   var l=(level!==undefined)?level:Number(btn.dataset.level)||0;
@@ -129,7 +129,7 @@ function setBlockLevel(btn,level){
 }
 function getBlockLevel(block){
   var l=Number(block.dataset.level)||0;
-  return (l>=1&&l<=3)?l:null;
+  return (l>=0&&l<=3)?l:0;
 }
 function addCharaBlock(focus){
   var wrap=document.getElementById("chara-blocks");
@@ -144,7 +144,7 @@ function addCharaBlock(focus){
     '<label>活躍</label>'+
     '<div class="level-row">'+
       [0,1,2,3].map(function(l){
-        return '<button type="button" class="level-btn'+(l===0?' on':'')+'" data-level="'+l+'" onclick="setBlockLevel(this)">'+(l?'★'+l:'なし')+'</button>';
+        return '<button type="button" class="level-btn'+(l===0?' on':'')+'" data-level="'+l+'" onclick="setBlockLevel(this)">'+(l?'★'+l:'セリフなし')+'</button>';
       }).join("")+
     '</div>'+
     '<label>メモ（任意・主に★3のとき）</label>'+
@@ -232,7 +232,7 @@ function renderRecent(){
       return '<div class="recent-item">'+
         '<span class="undo-btn" onclick="undoEntry('+i+',this)">取り消す</span>'+
         '<span class="chara">'+esc(e.charaTag)+'</span> '+mediaBadge+
-        (e.level?'<span class="level">'+"★".repeat(e.level)+'</span>':'')+
+        (e.level?'<span class="level">'+"★".repeat(e.level)+'</span>':(e.level===0?'<span class="level">セリフなし</span>':''))+
         '<div class="label">'+esc(e.label)+'</div>'+
         (e.note?'<span class="note">'+esc(e.note)+'</span>':'')+
         '</div>';
@@ -340,15 +340,20 @@ async function submitEntry(){
 
   btn.disabled=true; btn.textContent="投稿中…";
   try{
-    /* ★が1つでも付いていれば level 列も送る(全員分そろえる。星なしは null) */
-    var anyLevel=rows.some(function(r){return !!r.level;});
+    /* 活躍レベルは全員分送る(0=セリフなし) */
+    var anyLevel=true;
     var payload=rows.map(function(r){
       var o={chara_tag:r.charaTag,label:label,note:r.note||null,uid:myIp,media_type:currentMedia,volume:volume||null};
-      if(anyLevel) o.level=r.level||null;
+      if(anyLevel) o.level=r.level;
       return o;
     });
     var res=await sb.from("chara_appearances").insert(payload).select(anyLevel?"id,chara_tag,note,level":"id,chara_tag,note");
     var levelLost=false;
+    if(res.error&&res.error.code==="23514"&&/level/.test(res.error.message||"")){
+      /* 「セリフなし(0)」を許すSQLがまだのときは、セリフなしだけ未設定にして登録する */
+      payload.forEach(function(o){ if(o.level===0) o.level=null; });
+      res=await sb.from("chara_appearances").insert(payload).select("id,chara_tag,note,level");
+    }
     if(res.error&&anyLevel&&(res.error.code==="PGRST204"||res.error.code==="42703")&&/level/.test(res.error.message||"")){
       /* level列がまだ無い(SQL未実行)ときは、★だけ外して登録する */
       payload.forEach(function(o){delete o.level;});
@@ -359,13 +364,13 @@ async function submitEntry(){
 
     var inserted=res.data||[];
     for(var j=inserted.length-1;j>=0;j--){
-      recentEntries.unshift({id:inserted[j].id,charaTag:inserted[j].chara_tag,label:label,note:inserted[j].note,mediaType:currentMedia,volume:volume,level:inserted[j].level||null});
+      recentEntries.unshift({id:inserted[j].id,charaTag:inserted[j].chara_tag,label:label,note:inserted[j].note,mediaType:currentMedia,volume:volume,level:(inserted[j].level==null?null:inserted[j].level)});
     }
     renderRecent();
 
     /* 途中で間違えて投稿したとき用に、直前の投稿内容を覚えておく(「戻る」で入力画面に復元できる) */
     lastBatch={ids:inserted.map(function(r){return r.id;}),label:label,media:currentMedia,volume:volume,
-      rows:inserted.map(function(r){return {id:r.id,charaTag:r.chara_tag,note:r.note,level:r.level||null};})};
+      rows:inserted.map(function(r){return {id:r.id,charaTag:r.chara_tag,note:r.note,level:(r.level==null?null:r.level)};})};
 
     /* 媒体・巻数は残し、登場回とキャラ欄だけリセット→次の回をすぐ入力できる */
     labelInp.value="";

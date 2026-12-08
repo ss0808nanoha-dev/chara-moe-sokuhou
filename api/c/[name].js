@@ -185,8 +185,8 @@ module.exports = async function handler(req, res) {
       return "";
     };
     // 活躍レベル(★1〜★3)。null は星なし。メモ(note)は検索に効くので、クローラー向けには今まで通り本文を出す
-    const LEVEL_TITLES = { 1: "★1：セリフが細々とある程度", 2: "★2：セリフもコマもある", 3: "★3：過去編・ゴール・ゴールの解説・覚醒など" };
-    const levelTag = (a) => (a.level >= 1 && a.level <= 3 ? "★".repeat(a.level) : "");
+    const LEVEL_TITLES = { 0: "セリフなし：写っているだけ", 1: "★1：セリフが細々とある程度", 2: "★2：セリフもコマもある", 3: "★3：過去編・ゴール・ゴールの解説・覚醒など" };
+    const levelTag = (a) => (a.level >= 1 && a.level <= 3 ? "★".repeat(a.level) : a.level === 0 ? "セリフなし" : "");
     const appearancesHtml = rankedAppearances.length
       ? `<h2>${esc(shortName || name)}の登場回・活躍回ランキング</h2>
 <ol class="appear-list">${rankedAppearances
