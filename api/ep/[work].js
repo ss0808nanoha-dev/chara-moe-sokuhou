@@ -7,6 +7,7 @@
 // - 人間のブラウザ: サイト本体の同じ画面(#ep=作品名)へリダイレクト
 
 const { episodeThreads, hubPath } = require("../_lib/episode-threads");
+const { withLayout } = require("../_lib/layout");
 
 const SUPABASE_URL = "https://xflcbgsonmvvzbefbreq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_in8cVtZwe3SbE0l6Y3Jf2Q_awVX6mJY";
@@ -153,7 +154,7 @@ ${pastHtml}
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
     res.setHeader("Vary", "User-Agent");
-    res.end(html);
+    res.end(withLayout(html));
   } catch (e) {
     console.error(e);
     res.statusCode = 500;

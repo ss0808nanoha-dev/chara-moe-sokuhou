@@ -45,9 +45,13 @@ module.exports = async function handler(req, res) {
 
   // スレごとの最後の書き込み日時
   const threadLast = {};
+  const threadCount = {};
   try {
     const posts = await sbGetAll(`posts?deleted=eq.false&select=thread_id,created_at&order=id.asc`);
-    posts.forEach((p) => { threadLast[p.thread_id] = later(threadLast[p.thread_id], p.created_at); });
+    posts.forEach((p) => {
+      threadLast[p.thread_id] = later(threadLast[p.thread_id], p.created_at);
+      threadCount[p.thread_id] = (threadCount[p.thread_id] || 0) + 1;
+    });
   } catch (e) {
     console.error(e);
   }
@@ -55,9 +59,14 @@ module.exports = async function handler(req, res) {
   // キャラごとの、登場回が最後に登録された日時
   // （スレがまだ無く、登場回だけ登録されているキャラも /c/名前 ページとして載せる）
   const appearLast = {};
+  const appearCount = {};
   try {
     const rows = await sbGetAll(`chara_appearances?select=chara_tag,created_at&order=id.asc`);
-    rows.forEach((a) => { if (a.chara_tag) appearLast[a.chara_tag] = later(appearLast[a.chara_tag], a.created_at); });
+    rows.forEach((a) => {
+      if (!a.chara_tag) return;
+      appearLast[a.chara_tag] = later(appearLast[a.chara_tag], a.created_at);
+      appearCount[a.chara_tag] = (appearCount[a.chara_tag] || 0) + 1;
+    });
   } catch (e) {
     console.error(e);
   }
@@ -65,7 +74,8 @@ module.exports = async function handler(req, res) {
   // 登場回の無いキャラは、そのキャラのスレの最終書き込みで代用
   const charaThreadLast = {};
   let siteLast = null;
-  const threadUrls = threads.map((t) => {
+  // 3レス以下のスレは中身が薄いので載せない(ページ側も noindex)。レスが増えれば自動で載る
+  const threadUrls = threads.filter((t) => (threadCount[t.id] || 0) > 3).map((t) => {
     const last = later(threadLast[t.id], t.created_at);
     if (t.chara_tag) charaThreadLast[t.chara_tag] = later(charaThreadLast[t.chara_tag], last);
     siteLast = later(siteLast, last);
@@ -82,7 +92,9 @@ module.exports = async function handler(req, res) {
   const charaNames = Array.from(
     new Set([...threads.map((t) => t.chara_tag), ...Object.keys(appearLast)].filter(Boolean))
   );
-  const charaUrls = charaNames.map((name) => {
+  // 登場回が3件未満でスレも無いキャラは載せない(ページ側も noindex)。登場回が増えれば自動で載る
+  const charaHasThread = new Set(threads.map((t) => t.chara_tag).filter(Boolean));
+  const charaUrls = charaNames.filter((name) => (appearCount[name] || 0) >= 3 || charaHasThread.has(name)).map((name) => {
     const last = appearLast[name] || charaThreadLast[name];
     siteLast = later(siteLast, last);
     return urlTag(`${SITE_URL}/c/${encodeURIComponent(name)}`, last);
@@ -92,6 +104,8 @@ module.exports = async function handler(req, res) {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urlTag(`${SITE_URL}/`, siteLast)}
 ${hubUrls.join("\n")}
+${urlTag(`${SITE_URL}/about.html`, null)}
+${urlTag(`${SITE_URL}/contact.html`, null)}
 ${threadUrls.join("\n")}
 ${charaUrls.join("\n")}
 </urlset>`;

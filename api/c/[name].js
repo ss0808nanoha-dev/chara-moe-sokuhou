@@ -9,6 +9,7 @@
 //   →見た目は今まで通りの本物のサイトそのまま(検索結果フィルタ)
 
 const { episodeThreads, threadForLabel, hubPath } = require("../_lib/episode-threads");
+const { withLayout } = require("../_lib/layout");
 
 const SUPABASE_URL = "https://xflcbgsonmvvzbefbreq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_in8cVtZwe3SbE0l6Y3Jf2Q_awVX6mJY";
@@ -239,7 +240,8 @@ module.exports = async function handler(req, res) {
 <meta property="og:title" content="${esc(pageTitle)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${SITE_URL}/c/${encodeURIComponent(name)}">
-<link rel="canonical" href="${SITE_URL}/c/${encodeURIComponent(name)}">
+<link rel="canonical" href="${SITE_URL}/c/${encodeURIComponent(name)}">${appearances.length < 3 && threadList.length === 0 ? `
+<meta name="robots" content="noindex,follow">` : ""}
 <style>
 *{box-sizing:border-box}
 body{font-family:'Hiragino Kaku Gothic ProN','Meiryo',sans-serif;background:#fff4f0;color:#222;max-width:680px;margin:0 auto;padding:16px;line-height:1.6}
@@ -274,7 +276,7 @@ ${workEps.length ? `<p><a class="back" href="${hubPath(work)}">${esc(work)} 最�
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
     res.setHeader("Vary", "User-Agent");
-    res.end(html);
+    res.end(withLayout(html));
   } catch (e) {
     console.error(e);
     res.statusCode = 500;

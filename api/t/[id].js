@@ -26,6 +26,7 @@ function esc(s) {
 }
 
 const { threadEpisodeNum, hubPath } = require("../_lib/episode-threads");
+const { withLayout } = require("../_lib/layout");
 
 async function fetchThread(id) {
   const res = await fetch(
@@ -115,7 +116,8 @@ module.exports = async function handler(req, res) {
 <meta property="og:title" content="${esc(pageTitle)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${SITE_URL}/t/${id}">
-<link rel="canonical" href="${SITE_URL}/t/${id}">
+<link rel="canonical" href="${SITE_URL}/t/${id}">${posts.length <= 3 ? `
+<meta name="robots" content="noindex,follow">` : ""}
 <style>
 *{box-sizing:border-box}
 body{font-family:'Hiragino Kaku Gothic ProN','Meiryo',sans-serif;background:#fff4f0;color:#222;max-width:680px;margin:0 auto;padding:16px;line-height:1.6}
@@ -142,7 +144,7 @@ ${charaHref ? `<a class="back" href="${charaHref}">${esc(thread.chara_tag)}„ÅÆÁô
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
     res.setHeader("Vary", "User-Agent");
-    res.end(html);
+    res.end(withLayout(html));
   } catch (e) {
     console.error(e);
     res.statusCode = 500;
